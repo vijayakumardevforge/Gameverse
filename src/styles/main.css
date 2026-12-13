@@ -74,14 +74,12 @@ body {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   pointer-events: auto;
-  transition: opacity 0.6s ease;
 }
 
 .stage-canvas--webgl {
   z-index: 2;
   pointer-events: auto;
   opacity: 0;
-  transition: opacity 0.65s ease;
 }
 
 .crt-scanlines {
@@ -513,7 +511,7 @@ body {
 .story-section {
   position: relative;
   min-height: 120vh;
-  padding: calc(var(--hud-height) + 42px) 6vw 84px;
+  padding: calc(var(--hud-height) + 42px) 4.2vw 84px;
   display: flex;
   align-items: center;
 }
@@ -671,14 +669,13 @@ body {
 }
 
 .chapter-panel {
-  width: min(500px, 100%);
-  padding: 18px 20px;
+  width: min(440px, 100%);
+  padding: 16px 18px;
   background: var(--era-surface);
   border: 2px solid var(--era-border);
   border-radius: var(--era-radius);
   box-shadow: var(--era-shadow);
-  backdrop-filter: blur(8px);
-  transition: background-color 0.55s ease, border-color 0.55s ease, border-radius 0.55s ease, box-shadow 0.55s ease;
+  transition: background-color 0.38s ease, border-color 0.38s ease, box-shadow 0.38s ease;
 }
 
 .chapter-header-row {
@@ -1645,14 +1642,13 @@ body.has-custom-cursor * {
   border: 2px solid var(--era-border);
   box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
   transition:
-    width 0.22s var(--ease-out-expo),
-    height 0.22s var(--ease-out-expo),
-    top 0.22s var(--ease-out-expo),
-    left 0.22s var(--ease-out-expo),
-    border-radius 0.45s ease,
-    border-color 0.35s ease,
-    background-color 0.22s ease,
-    transform 0.04s linear;
+    width 0.2s var(--ease-out-expo),
+    height 0.2s var(--ease-out-expo),
+    top 0.2s var(--ease-out-expo),
+    left 0.2s var(--ease-out-expo),
+    border-radius 0.35s ease,
+    border-color 0.3s ease,
+    background-color 0.2s ease;
   will-change: transform;
 }
 
@@ -1750,7 +1746,6 @@ body[data-era='future'] .era-cursor-ring {
   border-radius: 50%;
   border-width: 1.5px;
   border-color: #22d3ee;
-  backdrop-filter: blur(1px);
   box-shadow: 0 0 20px rgba(34, 211, 238, 0.35);
 }
 

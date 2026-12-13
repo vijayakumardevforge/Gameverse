@@ -4,7 +4,7 @@
 
 body[data-era='3d-revolution'] {
   --era-bg: #0f172a;
-  --era-surface: rgba(22, 28, 56, 0.86);
+  --era-surface: rgba(20, 26, 54, 0.94);
   --era-surface-solid: #161c38;
   --era-border: #818cf8;
   --era-accent: #38bdf8;
@@ -15,7 +15,7 @@ body[data-era='3d-revolution'] {
   --era-font-body: var(--font-body);
   --era-radius: 4px;
   --era-shadow: 8px 8px 0 rgba(56, 189, 248, 0.25);
-  --scanline-opacity: 0.05;
+  --scanline-opacity: 0;
 }
 
 body[data-era='3d-revolution'] .hud-brand-mark {

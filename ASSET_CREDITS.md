@@ -1,18 +1,12 @@
 # GAMEVERSE — Active 3D Asset Credits & Attributions
 
-All 25 local 3D models, HDRIs, and PBR textures actively rendered in **GAMEVERSE** are verified **CC-BY 3.0** or **CC0 1.0** assets stored under `public/assets/`. See [src/data/asset-manifest.json](./src/data/asset-manifest.json) for full metadata.
+All 18 local external 3D models, HDRIs, and PBR textures actively rendered in **GAMEVERSE** are verified **CC-BY 3.0** or **CC0 1.0** assets stored under `public/assets/`, complemented by bespoke high-detail PBR hardware built in Three.js (`src/scenes/hardware-builder.js`). See [src/data/asset-manifest.json](./src/data/asset-manifest.json) for full metadata.
 
 ## Creative Commons CC-BY 3.0 (Attribution Required)
-- **CRT Monitor** by Jarlan Perez — [Poly Pizza](https://poly.pizza/m/8jVB0zIXKCv)
 - **Arcade Cabinet** by Chris Ross — [Poly Pizza](https://poly.pizza/m/b9lf-ax7x99)
-- **Video game console** by Poly by Google — [Poly Pizza](https://poly.pizza/m/7djOS0WspSC)
-- **Videogame Controller** by Poly by Google — [Poly Pizza](https://poly.pizza/m/6365MG_Pr_f)
 - **Gaming Computer** by Alex Safayan — [Poly Pizza](https://poly.pizza/m/5cN7W4ufoII)
 - **Headset** by Poly by Google — [Poly Pizza](https://poly.pizza/m/a7h9oaV3xzV)
 - **Keyboard** by Poly by Google — [Poly Pizza](https://poly.pizza/m/4pzLbWshZ9m)
-- **Controller (2000s)** by Jack Brookes — [Poly Pizza](https://poly.pizza/m/cdts4fBVXe7)
-- **VR Headset** by J-Toastie — [Poly Pizza](https://poly.pizza/m/raCB2tOkk3)
-- **Modern Gaming Table** by FUS3N — [Poly Pizza](https://poly.pizza/m/M0kBgsd7Sk)
 - **HoloVision3000 Holographic TV** by Bruno Oliveira — [Poly Pizza](https://poly.pizza/m/1feGmcf4kgt)
 
 ## Creative Commons CC0 1.0 (Public Domain)
@@ -27,6 +21,5 @@ All 25 local 3D models, HDRIs, and PBR textures actively rendered in **GAMEVERSE
 - **PC Motherboard & CPU Hardware** (`circuit_board`) by Benny Weimer — [Poly Haven](https://polyhaven.com/a/circuit_board)
 - **Modern Gaming Console** by Sean Buckley — [Poly Haven](https://polyhaven.com/a/gaming_console)
 - **Scifi Pod** by Quaternius — [Poly Pizza](https://poly.pizza/m/hedSWVZx9E)
-- **Neon Photostudio 1K HDRI** by Dimitrios Savva & Jarod Guest — [Poly Haven](https://polyhaven.com/a/neon_photostudio)
 - **Studio Small 09 1K HDRI** — [Poly Haven](https://polyhaven.com/a/studio_small_09)
 - **Metal Plate 02 (1K PBR Maps)** — [Poly Haven](https://polyhaven.com/a/metal_plate_02)

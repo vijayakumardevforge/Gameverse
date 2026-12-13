@@ -1,51 +1,6 @@
 {
   "assets": [
     {
-      "name": "CRT Monitor",
-      "localPath": "/assets/3d/beginning/crt_monitor.glb",
-      "sourceUrl": "https://poly.pizza/m/8jVB0zIXKCv",
-      "downloadUrl": "https://static.poly.pizza/5d57165f-bb0e-404d-91aa-e3ed848d1730.glb",
-      "creator": "Jarlan Perez",
-      "sourcePlatform": "Poly Pizza",
-      "license": "CC-BY 3.0",
-      "attributionRequired": true,
-      "attributionText": "\"CRT Monitor\" by Jarlan Perez (https://poly.pizza/m/8jVB0zIXKCv) licensed under CC-BY 3.0",
-      "fileSizeBytes": 52564,
-      "triangleCount": 896,
-      "chapter": "beginning",
-      "role": "Early CRT laboratory monitor"
-    },
-    {
-      "name": "Video game console",
-      "localPath": "/assets/3d/3d-revolution/retro_3d_console.glb",
-      "sourceUrl": "https://poly.pizza/m/7djOS0WspSC",
-      "downloadUrl": "https://static.poly.pizza/3d3303b1-ac1c-477a-94bc-8e8b960f51f9.glb",
-      "creator": "Poly by Google",
-      "sourcePlatform": "Poly Pizza",
-      "license": "CC-BY 3.0",
-      "attributionRequired": true,
-      "attributionText": "\"Video game console\" by Poly by Google (https://poly.pizza/m/7djOS0WspSC) licensed under CC-BY 3.0",
-      "fileSizeBytes": 32552,
-      "triangleCount": 448,
-      "chapter": "3d-revolution",
-      "role": "1990s polygonal home console"
-    },
-    {
-      "name": "Videogame Controller",
-      "localPath": "/assets/3d/3d-revolution/retro_3d_controller.glb",
-      "sourceUrl": "https://poly.pizza/m/6365MG_Pr_f",
-      "downloadUrl": "https://static.poly.pizza/7c2fa4e9-4287-4f5f-8399-181ace7af858.glb",
-      "creator": "Poly by Google",
-      "sourcePlatform": "Poly Pizza",
-      "license": "CC-BY 3.0",
-      "attributionRequired": true,
-      "attributionText": "\"Videogame Controller\" by Poly by Google (https://poly.pizza/m/6365MG_Pr_f) licensed under CC-BY 3.0",
-      "fileSizeBytes": 30112,
-      "triangleCount": 1540,
-      "chapter": "3d-revolution",
-      "role": "1990s analog/3D gamepad"
-    },
-    {
       "name": "Gaming Computer",
       "localPath": "/assets/3d/online-era/gaming_computer.glb",
       "sourceUrl": "https://poly.pizza/m/5cN7W4ufoII",
@@ -56,39 +11,9 @@
       "attributionRequired": true,
       "attributionText": "\"Gaming Computer\" by Alex Safayan (https://poly.pizza/m/5cN7W4ufoII) licensed under CC-BY 3.0",
       "fileSizeBytes": 348716,
-      "triangleCount": 2264,
+      "triangleCount": 2616,
       "chapter": "online-era",
-      "role": "2000s online gaming PC rig"
-    },
-    {
-      "name": "Controller",
-      "localPath": "/assets/3d/online-era/controller_2000s.glb",
-      "sourceUrl": "https://poly.pizza/m/cdts4fBVXe7",
-      "downloadUrl": "https://static.poly.pizza/77d186af-1218-40cc-8c7d-e0a0baaeea1c.glb",
-      "creator": "Jack Brookes",
-      "sourcePlatform": "Poly Pizza",
-      "license": "CC-BY 3.0",
-      "attributionRequired": true,
-      "attributionText": "\"Controller\" by Jack Brookes (https://poly.pizza/m/cdts4fBVXe7) licensed under CC-BY 3.0",
-      "fileSizeBytes": 48380,
-      "triangleCount": 352,
-      "chapter": "online-era",
-      "role": "2000s online era dual-stick controller"
-    },
-    {
-      "name": "Modern Gaming Table",
-      "localPath": "/assets/3d/modern-era/modern_desk.glb",
-      "sourceUrl": "https://poly.pizza/m/M0kBgsd7Sk",
-      "downloadUrl": "https://static.poly.pizza/02a5a679-ff9d-4b4f-b856-a2cfb587413d.glb",
-      "creator": "FUS3N",
-      "sourcePlatform": "Poly Pizza",
-      "license": "CC-BY 3.0",
-      "attributionRequired": true,
-      "attributionText": "\"Modern Gaming Table\" by FUS3N (https://poly.pizza/m/M0kBgsd7Sk) licensed under CC-BY 3.0",
-      "fileSizeBytes": 45440,
-      "triangleCount": 524,
-      "chapter": "modern-era",
-      "role": "Modern gaming desk setup"
+      "role": "2000s online gaming PC rig (draw-call merged & glass enhanced)"
     },
     {
       "name": "HoloVision3000 Holographic TV",
@@ -110,11 +35,11 @@
       "localPath": "/assets/3d/arcade/television_01/Television_01_1k.gltf",
       "sourceUrl": "https://polyhaven.com/a/Television_01",
       "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Television_01/Television_01_1k.gltf",
-      "creator": "Gabriel Radi\u0107",
+      "creator": "Gabriel Radić",
       "sourcePlatform": "Poly Haven",
       "license": "CC0 1.0",
       "attributionRequired": false,
-      "attributionText": "\"Television 01 (1970s CRT TV)\" by Gabriel Radi\u0107 via Poly Haven (https://polyhaven.com/a/Television_01) \u2014 CC0 1.0",
+      "attributionText": "\"Television 01 (1970s CRT TV)\" by Gabriel Radić via Poly Haven (https://polyhaven.com/a/Television_01) — CC0 1.0",
       "fileSizeBytes": 531294,
       "chapter": "arcade",
       "role": "1970s living room wood-cased CRT television"
@@ -128,7 +53,7 @@
       "sourcePlatform": "Poly Haven",
       "license": "CC0 1.0",
       "attributionRequired": false,
-      "attributionText": "\"Retro Gamepad\" by Josh Dean via Poly Haven (https://polyhaven.com/a/gamepad) \u2014 CC0 1.0",
+      "attributionText": "\"Retro Gamepad\" by Josh Dean via Poly Haven (https://polyhaven.com/a/gamepad) — CC0 1.0",
       "fileSizeBytes": 1320822,
       "chapter": "pixel-era",
       "role": "1980s D-pad home console controller"
@@ -142,7 +67,7 @@
       "sourcePlatform": "Poly Haven",
       "license": "CC0 1.0",
       "attributionRequired": false,
-      "attributionText": "\"Television 02 (Retro CRT)\" by Benny Weimer via Poly Haven (https://polyhaven.com/a/television_02) \u2014 CC0 1.0",
+      "attributionText": "\"Television 02 (Retro CRT)\" by Benny Weimer via Poly Haven (https://polyhaven.com/a/television_02) — CC0 1.0",
       "fileSizeBytes": 1239955,
       "chapter": "pixel-era",
       "role": "1980s retro CRT television"
@@ -156,24 +81,10 @@
       "sourcePlatform": "Poly Haven",
       "license": "CC0 1.0",
       "attributionRequired": false,
-      "attributionText": "\"Modern Gaming Console\" by Sean Buckley via Poly Haven (https://polyhaven.com/a/gaming_console) \u2014 CC0 1.0",
+      "attributionText": "\"Modern Gaming Console\" by Sean Buckley via Poly Haven (https://polyhaven.com/a/gaming_console) — CC0 1.0",
       "fileSizeBytes": 2979450,
       "chapter": "modern-era",
       "role": "Modern sleek curved optical-disc gaming console"
-    },
-    {
-      "name": "Neon Photostudio 1K HDRI",
-      "localPath": "/assets/environments/neon_photostudio_1k.hdr",
-      "sourceUrl": "https://polyhaven.com/a/neon_photostudio",
-      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/neon_photostudio_1k.hdr",
-      "creator": "Poly Haven (Dimitrios Savva, Jarod Guest)",
-      "sourcePlatform": "Poly Haven",
-      "license": "CC0 1.0",
-      "attributionRequired": false,
-      "attributionText": "Neon Photostudio HDRI via Poly Haven \u2014 CC0 1.0",
-      "fileSizeBytes": 1618638,
-      "chapter": "modern-era",
-      "role": "Physically based environment lighting & reflections for 3D/Modern chapters"
     },
     {
       "name": "Metal Plate 02 (1K PBR Maps)",
@@ -184,7 +95,7 @@
       "sourcePlatform": "Poly Haven",
       "license": "CC0 1.0",
       "attributionRequired": false,
-      "attributionText": "Metal Plate 02 texture via Poly Haven \u2014 CC0 1.0",
+      "attributionText": "Metal Plate 02 texture via Poly Haven — CC0 1.0",
       "fileSizeBytes": 1720953,
       "chapter": "online-era",
       "role": "Industrial metallic surface PBR texture"
@@ -200,7 +111,7 @@
       "attributionRequired": true,
       "attributionText": "\"Arcade Cabinet\" by Chris Ross (https://poly.pizza/m/b9lf-ax7x99) licensed under CC-BY 3.0",
       "fileSizeBytes": 231052,
-      "triangleCount": 6146,
+      "triangleCount": 6192,
       "chapter": "arcade",
       "role": "Detailed 1970s-80s arcade cabinet with joystick & marquee"
     },
@@ -235,21 +146,6 @@
       "role": "PC gaming keyboard"
     },
     {
-      "name": "VR Headset",
-      "localPath": "/assets/3d/modern-era/vr_headset_detailed.glb",
-      "sourceUrl": "https://poly.pizza/m/raCB2tOkk3",
-      "downloadUrl": "https://static.poly.pizza/327890c9-5bbb-4e62-915e-84ef524d084a.glb",
-      "creator": "J-Toastie",
-      "sourcePlatform": "Poly Pizza",
-      "license": "CC-BY 3.0",
-      "attributionRequired": true,
-      "attributionText": "\"VR Headset\" by J-Toastie (https://poly.pizza/m/raCB2tOkk3) licensed under CC-BY 3.0",
-      "fileSizeBytes": 109180,
-      "triangleCount": 1586,
-      "chapter": "modern-era",
-      "role": "Detailed consumer VR head-mounted display"
-    },
-    {
       "name": "Scifi Pod",
       "localPath": "/assets/3d/future/scifi_pod.glb",
       "sourceUrl": "https://poly.pizza/m/hedSWVZx9E",
@@ -269,11 +165,11 @@
       "localPath": "/assets/3d/beginning/vintage_spacecraft_instrument/vintage_spacecraft_instrument_1k.gltf",
       "sourceUrl": "https://polyhaven.com/a/vintage_spacecraft_instrument",
       "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_spacecraft_instrument/vintage_spacecraft_instrument_1k.gltf",
-      "creator": "Micha\u0142 Wi\u015bniewski",
+      "creator": "Michał Wiśniewski",
       "sourcePlatform": "Poly Haven",
       "license": "CC0 1.0",
       "attributionRequired": false,
-      "attributionText": "\"Analog Laboratory Instrument Panel\" by Micha\u0142 Wi\u015bniewski via Poly Haven (https://polyhaven.com/a/vintage_spacecraft_instrument) \u2014 CC0 1.0",
+      "attributionText": "\"Analog Laboratory Instrument Panel\" by Michał Wiśniewski via Poly Haven (https://polyhaven.com/a/vintage_spacecraft_instrument) — CC0 1.0",
       "fileSizeBytes": 3665564,
       "chapter": "beginning",
       "role": "1950s weathered analog lab instrument panel"
@@ -287,7 +183,7 @@
       "sourcePlatform": "Poly Haven",
       "license": "CC0 1.0",
       "attributionRequired": false,
-      "attributionText": "\"Articulated Laboratory Lamp\" by Yann Kervran, Kuutti Siitonen via Poly Haven (https://polyhaven.com/a/desk_lamp_arm_01) \u2014 CC0 1.0",
+      "attributionText": "\"Articulated Laboratory Lamp\" by Yann Kervran, Kuutti Siitonen via Poly Haven (https://polyhaven.com/a/desk_lamp_arm_01) — CC0 1.0",
       "fileSizeBytes": 2875984,
       "chapter": "beginning",
       "role": "Mid-century articulated metal lab desk lamp"
@@ -301,7 +197,7 @@
       "sourcePlatform": "Poly Haven",
       "license": "CC0 1.0",
       "attributionRequired": false,
-      "attributionText": "\"Retro Analog Multimeter\" by Poly Haven via Poly Haven (https://polyhaven.com/a/retro_multimeter) \u2014 CC0 1.0",
+      "attributionText": "\"Retro Analog Multimeter\" by Poly Haven via Poly Haven (https://polyhaven.com/a/retro_multimeter) — CC0 1.0",
       "fileSizeBytes": 1393330,
       "chapter": "beginning",
       "role": "Vintage laboratory electrical test meter"
@@ -315,7 +211,7 @@
       "sourcePlatform": "Poly Haven",
       "license": "CC0 1.0",
       "attributionRequired": false,
-      "attributionText": "\"1980s Stereo Boombox\" by Thomas Paul Mouilleron via Poly Haven (https://polyhaven.com/a/boombox) \u2014 CC0 1.0",
+      "attributionText": "\"1980s Stereo Boombox\" by Thomas Paul Mouilleron via Poly Haven (https://polyhaven.com/a/boombox) — CC0 1.0",
       "fileSizeBytes": 3068296,
       "chapter": "pixel-era",
       "role": "1980s dual-speaker portable audio hardware"
@@ -329,10 +225,10 @@
       "sourcePlatform": "Poly Haven",
       "license": "CC0 1.0",
       "attributionRequired": false,
-      "attributionText": "\"Classic 1990s Laptop\" by Arrangemonk via Poly Haven (https://polyhaven.com/a/classic_laptop) \u2014 CC0 1.0",
+      "attributionText": "\"Classic 1990s Laptop\" by Arrangemonk via Poly Haven (https://polyhaven.com/a/classic_laptop) — CC0 1.0",
       "fileSizeBytes": 2184059,
       "chapter": "3d-revolution",
-      "role": "1990s portable computing hardware with trackball"
+      "role": "1990s portable computing hardware with live 3D LCD display"
     },
     {
       "name": "PC Motherboard & CPU Hardware",
@@ -343,7 +239,7 @@
       "sourcePlatform": "Poly Haven",
       "license": "CC0 1.0",
       "attributionRequired": false,
-      "attributionText": "\"PC Motherboard & CPU Hardware\" by Benny Weimer via Poly Haven (https://polyhaven.com/a/circuit_board) \u2014 CC0 1.0",
+      "attributionText": "\"PC Motherboard & CPU Hardware\" by Benny Weimer via Poly Haven (https://polyhaven.com/a/circuit_board) — CC0 1.0",
       "fileSizeBytes": 3288693,
       "chapter": "online-era",
       "role": "Detailed green PCB motherboard with cooler & RAM"
@@ -357,7 +253,7 @@
       "sourcePlatform": "Poly Haven",
       "license": "CC0 1.0",
       "attributionRequired": false,
-      "attributionText": "Studio Small 09 HDRI via Poly Haven \u2014 CC0 1.0",
+      "attributionText": "Studio Small 09 HDRI via Poly Haven — CC0 1.0",
       "fileSizeBytes": 1615248,
       "chapter": "all-3d",
       "role": "Global studio PBR lighting & crisp hardware reflections"
@@ -367,20 +263,32 @@
     {
       "name": "PDP-1 Oscilloscope & Vector Radar Display",
       "chapter": "beginning",
-      "reason": "Specific 1958 Brookhaven analog oscilloscope and 1962 DEC PDP-1 Type 30 CRT are specialized museum hardware; crafted via custom Three.js procedural geometry and live vector-beam canvas texture.",
-      "license": "Original procedural Three.js asset (MIT/Project)"
+      "reason": "Specialized 1950s laboratory oscilloscope crafted via RoundedBoxGeometry, lathe CRT shroud, domed clearcoat glass, and 512px live vector display.",
+      "license": "Original procedural Three.js asset (Project)"
     },
     {
-      "name": "8-Bit Pixel World, Sprites & Voxel Morph Cloud",
-      "chapter": "opening / pixel-era / 3d-revolution",
-      "reason": "Interactive pixel-art landscape, original pixel mascot, and 2D-to-3D voxel particle morph system require dynamic per-pixel shader/instancing control.",
-      "license": "Original procedural shader & sprite asset (Project)"
+      "name": "1995 Optical CD Console & Dual-Analog Controller",
+      "chapter": "3d-revolution",
+      "reason": "Low-poly placeholder models replaced with sculpted beveled ExtrudeGeometry & LatheGeometry PBR hardware featuring smoked translucent CD drive bay, spinning iridescent disc, and micro-textured ABS shells.",
+      "license": "Original procedural Three.js asset (Project)"
     },
     {
-      "name": "Neural Hologram Lattice & Adaptive Rings",
-      "chapter": "future",
-      "reason": "Speculative futuristic environment relies on animated custom GLSL holographic fresnel shaders and orbital data rings.",
-      "license": "Original procedural Three.js shader asset (Project)"
+      "name": "2000s Online Controller & Widescreen LAN Monitor",
+      "chapter": "online-era",
+      "reason": "Sculpted pearl-white dual-analog ergonomic controller and 64-player LAN arena LCD screen built in Three.js for smooth high-detail PBR finish.",
+      "license": "Original procedural Three.js asset (Project)"
+    },
+    {
+      "name": "Architectural Titanium Studio Desk, Ultrawide 4K Monitor & Spatial VR Headset",
+      "chapter": "modern-era",
+      "reason": "Custom curved-glass spatial VR headset, titanium desk, and live 4K ray-traced showcase display built with ExtrudeGeometry and MeshPhysicalMaterial.",
+      "license": "Original procedural Three.js asset (Project)"
+    },
+    {
+      "name": "8-Bit Pixel World, Sprites, Voxel Morph Cloud & Holographic Core",
+      "chapter": "opening / pixel-era / 3d-revolution / future",
+      "reason": "Interactive pixel-art landscape, GPU particle shaders, 196-instance morph grid, and custom GLSL Fresnel holographic core.",
+      "license": "Original procedural shader & geometry asset (Project)"
     }
   ]
 }

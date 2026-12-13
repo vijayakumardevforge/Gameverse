@@ -96,14 +96,13 @@ export class TransitionFX {
    * @param {number} intensity - 0..1 peak at the exact chapter seam
    * @param {number} progress - 0..1 directional progress across the seam
    */
-  update(activeTransition, intensity, progress) {
+  update(activeTransition, intensity, progress, isMobile = false) {
     if (!activeTransition || intensity <= 0.02) {
       this.group.visible = false;
       return;
     }
 
     this.group.visible = true;
-    const isMobile = window.innerWidth <= 960;
     const cx = isMobile ? 0 : 1.45;
     const cy = isMobile ? 0.75 : 0.4;
 

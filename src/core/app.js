@@ -150,11 +150,11 @@ export class GameverseApp {
     this._bindGlobalControls();
     this._syncProgressUI();
 
-    // Warm up Chapter 01 silently in background after initial pixel frame is ready
+    // Warm up Chapter 01 and stagger subsequent chapters cleanly during idle frames
     this.loadingScreen.setProgress(88, 'CALIBRATING TIMELINE...');
     requestAnimationFrame(() => {
       this.loadingScreen.finish();
-      setTimeout(() => this.sceneManager.ensureChapterLoaded('beginning'), 300);
+      this.sceneManager.warmupAllChapters();
     });
   }
 

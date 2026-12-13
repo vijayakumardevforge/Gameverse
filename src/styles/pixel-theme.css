@@ -55,9 +55,42 @@ body[data-era='arcade'] {
   --scanline-opacity: 0.26;
 }
 
+/* Static per-section fonts so scrolling never re-layouts unrelated chapters */
+.chapter-section[data-era='beginning'] .chapter-title,
+.chapter-section[data-era='arcade'] .chapter-title,
+.chapter-section[data-era='pixel-era'] .chapter-title {
+  font-family: var(--font-pixel);
+}
+
+.chapter-section[data-era='beginning'] .chapter-era-tag {
+  font-family: var(--font-retro-mono);
+}
+
+.chapter-section[data-era='arcade'] .chapter-era-tag,
+.chapter-section[data-era='pixel-era'] .chapter-era-tag {
+  font-family: var(--font-pixel-sub);
+}
+
+.chapter-section[data-era='3d-revolution'] .chapter-title,
+.chapter-section[data-era='online-era'] .chapter-title,
+.chapter-section[data-era='modern-era'] .chapter-title {
+  font-family: var(--font-display);
+}
+
+.chapter-section[data-era='future'] .chapter-title {
+  font-family: var(--font-future);
+}
+
+.chapter-section[data-era='3d-revolution'] .chapter-era-tag,
+.chapter-section[data-era='online-era'] .chapter-era-tag,
+.chapter-section[data-era='modern-era'] .chapter-era-tag,
+.chapter-section[data-era='future'] .chapter-era-tag {
+  font-family: var(--font-body);
+}
+
 body[data-era='pixel-era'] {
   --era-bg: #131d47;
-  --era-surface: rgba(19, 29, 71, 0.88);
+  --era-surface: rgba(19, 29, 71, 0.94);
   --era-surface-solid: #172554;
   --era-border: #facc15;
   --era-accent: #facc15;
@@ -68,5 +101,5 @@ body[data-era='pixel-era'] {
   --era-font-body: var(--font-pixel-sub);
   --era-radius: 0px;
   --era-shadow: 6px 6px 0 #ef4444, 10px 10px 0 #090d24;
-  --scanline-opacity: 0.16;
+  --scanline-opacity: 0;
 }

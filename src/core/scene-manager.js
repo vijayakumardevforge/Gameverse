@@ -1,9 +1,5 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { cacheBaseMaterials, setGroupOpacity } from '../scenes/scene-helpers.js';
 import { TransitionFX } from '../scenes/transition-fx.js';
 import { createBeginningScene } from '../scenes/beginning-scene.js';
@@ -25,51 +21,135 @@ const SCENE_BUILDERS = {
 };
 
 const CHAPTER_CAMERA_POSES = {
-  beginning: { pos: [0.25, 0.95, 5.1], look: [1.15, 0.35, 0], fogColor: 0x031008, envIntensity: 0.48 },
-  arcade: { pos: [0.35, 1.05, 5.35], look: [1.15, 0.45, 0], fogColor: 0x130620, envIntensity: 0.58 },
-  'pixel-era': { pos: [0.45, 1.0, 5.15], look: [1.15, 0.42, 0], fogColor: 0x0e183b, envIntensity: 0.62 },
-  '3d-revolution': { pos: [0.1, 1.25, 5.3], look: [1.1, 0.48, 0], fogColor: 0x0b1224, envIntensity: 0.62 },
-  'online-era': { pos: [0.3, 1.12, 5.35], look: [1.15, 0.48, 0], fogColor: 0x05101c, envIntensity: 0.68 },
-  'modern-era': { pos: [0.2, 0.98, 4.95], look: [1.1, 0.45, 0], fogColor: 0x07090e, envIntensity: 0.85 },
-  future: { pos: [0.0, 1.08, 5.2], look: [1.1, 0.5, 0], fogColor: 0x030612, envIntensity: 0.72 }
-};
-
-// Distinct arrival & departure motion profiles for every chapter (zero "always from back" repetition)
-const CHAPTER_TRANSITION_PROFILES = {
   beginning: {
-    // Electron-beam vertical tube unfold -> flattens back onto CRT scan line
-    enter: (u) => ({ dx: 0, dy: (1 - u) * 0.3, dz: 0, sx: 1 + (1 - u) * 0.35, sy: 0.04 + u * 0.96, sz: 1, rx: 0, ry: 0, rz: 0 }),
-    exit: (u) => ({ dx: 0, dy: u * 0.35, dz: 0, sx: 1 + u * 0.4, sy: Math.max(0.03, 1 - u * 0.97), sz: 1, rx: 0, ry: 0, rz: 0 })
+    pos: [0.68, 0.96, 5.4],
+    look: [1.5, 0.36, 0],
+    fogColor: 0x031008,
+    envIntensity: 0.54,
+    hemiSky: 0x4ade80,
+    hemiGround: 0x05140c,
+    keyColor: 0xfef3c7,
+    keyPos: [2.4, 3.6, 3.2],
+    fillAColor: 0x4ade80,
+    fillAPos: [-1.4, 2.0, 2.8],
+    fillBColor: 0x86efac,
+    fillBPos: [2.8, 2.2, -1.6]
   },
   arcade: {
-    // Rises like a glowing arcade elevator from below -> banks and slides left
-    enter: (u) => ({ dx: 0, dy: (1 - u) * -2.3, dz: 0, sx: 0.85 + u * 0.15, sy: 0.85 + u * 0.15, sz: 0.85 + u * 0.15, rx: (1 - u) * 0.28, ry: (1 - u) * 0.35, rz: 0 }),
-    exit: (u) => ({ dx: u * -2.8, dy: u * 0.2, dz: u * -0.8, sx: 1 - u * 0.25, sy: 1 - u * 0.25, sz: 1 - u * 0.25, rx: 0, ry: u * -0.75, rz: u * 0.12 })
+    pos: [0.75, 1.05, 5.6],
+    look: [1.5, 0.45, 0],
+    fogColor: 0x130620,
+    envIntensity: 0.64,
+    hemiSky: 0x9333ea,
+    hemiGround: 0x130620,
+    keyColor: 0xfdf4ff,
+    keyPos: [1.8, 3.6, 4.2],
+    fillAColor: 0xec4899,
+    fillAPos: [-1.2, 2.4, 2.8],
+    fillBColor: 0x22d3ee,
+    fillBPos: [3.4, 2.2, 2.8]
   },
   'pixel-era': {
-    // Gravity cartridge drop from above -> flattens along Z into 2D pixel sheet
-    enter: (u) => ({ dx: 0, dy: (1 - u) * 2.5, dz: 0, sx: 1.15 - u * 0.15, sy: 1.15 - u * 0.15, sz: 1, rx: (1 - u) * -0.2, ry: (1 - u) * -0.45, rz: 0 }),
-    exit: (u) => ({ dx: 0, dy: 0, dz: 0, sx: 1 + u * 0.2, sy: 1 + u * 0.2, sz: Math.max(0.04, 1 - u * 0.96), rx: 0, ry: u * 0.5, rz: 0 })
+    pos: [0.8, 1.02, 5.45],
+    look: [1.5, 0.42, 0],
+    fogColor: 0x0e183b,
+    envIntensity: 0.7,
+    hemiSky: 0x60a5fa,
+    hemiGround: 0x0e183b,
+    keyColor: 0xfffbeb,
+    keyPos: [2.5, 4.5, 3.5],
+    fillAColor: 0xfacc15,
+    fillAPos: [-1.5, 1.8, 2.6],
+    fillBColor: 0xef4444,
+    fillBPos: [2.8, 2.0, 2.0]
   },
   '3d-revolution': {
-    // 2D flat plane extrudes along Z into 3D -> expands radially like geometric burst
-    enter: (u) => ({ dx: 0, dy: 0, dz: (1 - u) * 0.9, sx: 0.9 + u * 0.1, sy: 0.9 + u * 0.1, sz: 0.05 + u * 0.95, rx: (1 - u) * -0.3, ry: (1 - u) * -0.95, rz: 0 }),
-    exit: (u) => ({ dx: u * 0.6, dy: u * 0.3, dz: u * -1.4, sx: 1 + u * 0.45, sy: 1 + u * 0.45, sz: 1 + u * 0.45, rx: 0, ry: u * 1.4, rz: 0 })
+    pos: [0.62, 1.24, 5.5],
+    look: [1.48, 0.46, 0],
+    fogColor: 0x0b1224,
+    envIntensity: 0.74,
+    hemiSky: 0x818cf8,
+    hemiGround: 0x0b1224,
+    keyColor: 0xe0f2fe,
+    keyPos: [2.2, 4.2, 3.8],
+    fillAColor: 0x38bdf8,
+    fillAPos: [-1.5, 2.2, 2.6],
+    fillBColor: 0xc084fc,
+    fillBPos: [3.0, 2.4, -0.8]
   },
   'online-era': {
-    // Sweeps horizontally from right broadband stream -> sinks cleanly into cyber floor
-    enter: (u) => ({ dx: (1 - u) * 2.9, dy: 0, dz: (1 - u) * -0.6, sx: 0.55 + u * 0.45, sy: 0.55 + u * 0.45, sz: 0.55 + u * 0.45, rx: 0, ry: (1 - u) * 0.65, rz: 0 }),
-    exit: (u) => ({ dx: 0, dy: u * -2.2, dz: 0, sx: 1 - u * 0.4, sy: 1 - u * 0.4, sz: 1 - u * 0.4, rx: u * 0.25, ry: u * -0.9, rz: 0 })
+    pos: [0.72, 1.14, 5.6],
+    look: [1.52, 0.48, 0],
+    fogColor: 0x05101c,
+    envIntensity: 0.76,
+    hemiSky: 0x38bdf8,
+    hemiGround: 0x05101c,
+    keyColor: 0xe0f2fe,
+    keyPos: [2.0, 3.6, 4.2],
+    fillAColor: 0x0ea5e9,
+    fillAPos: [1.8, 2.8, 2.8],
+    fillBColor: 0x10b981,
+    fillBPos: [-1.6, 1.8, 2.2]
   },
   'modern-era': {
-    // Steadycam left orbital sweep reveal -> anti-gravity upward light-field dissolve
-    enter: (u) => ({ dx: (1 - u) * -2.2, dy: (1 - u) * 0.4, dz: (1 - u) * 0.8, sx: 0.78 + u * 0.22, sy: 0.78 + u * 0.22, sz: 0.78 + u * 0.22, rx: 0, ry: (1 - u) * 1.15, rz: 0 }),
-    exit: (u) => ({ dx: 0, dy: u * 2.1, dz: 0, sx: 1 - u * 0.3, sy: 1 + u * 0.25, sz: 1 - u * 0.3, rx: 0, ry: u * 0.7, rz: 0 })
+    pos: [0.65, 1.0, 5.3],
+    look: [1.48, 0.45, 0],
+    fogColor: 0x07090e,
+    envIntensity: 0.92,
+    hemiSky: 0x94a3b8,
+    hemiGround: 0x07090e,
+    keyColor: 0xf8fafc,
+    keyPos: [2.8, 4.2, 3.6],
+    fillAColor: 0xf97316,
+    fillAPos: [-2.2, 2.2, -1.0],
+    fillBColor: 0x38bdf8,
+    fillBPos: [2.8, 1.8, 2.8]
   },
   future: {
-    // Singularity spin-unwind expansion -> cosmic dispersion
-    enter: (u) => ({ dx: 0, dy: (1 - u) * 0.45, dz: 0, sx: 0.05 + u * 0.95, sy: 0.05 + u * 0.95, sz: 0.05 + u * 0.95, rx: 0, ry: (1 - u) * -2.6, rz: (1 - u) * 0.5 }),
-    exit: (u) => ({ dx: 0, dy: u * 0.9, dz: u * -1.8, sx: 1 + u * 0.4, sy: 1 + u * 0.4, sz: 1 + u * 0.4, rx: 0, ry: u * 1.1, rz: 0 })
+    pos: [0.55, 1.08, 5.55],
+    look: [1.48, 0.5, 0],
+    fogColor: 0x030612,
+    envIntensity: 0.8,
+    hemiSky: 0x67e8f9,
+    hemiGround: 0x030612,
+    keyColor: 0xbae6fd,
+    keyPos: [2.0, 4.0, 3.2],
+    fillAColor: 0x22d3ee,
+    fillAPos: [0.8, 2.8, 2.6],
+    fillBColor: 0xa855f7,
+    fillBPos: [-1.8, 1.6, 1.2]
+  }
+};
+
+// Distinct arrival & departure motion profiles per chapter — pure GPU transform choreography
+const CHAPTER_TRANSITION_PROFILES = {
+  beginning: {
+    enter: (u) => ({ dx: 0, dy: (1 - u) * 0.25, dz: 0, sx: 1 + (1 - u) * 0.28, sy: 0.04 + u * 0.96, sz: 0.45 + u * 0.55, rx: 0, ry: 0, rz: 0 }),
+    exit: (u) => ({ dx: 0, dy: u * 0.3, dz: 0, sx: 1 + u * 0.32, sy: Math.max(0.03, 1 - u * 0.97), sz: Math.max(0.15, 1 - u * 0.85), rx: 0, ry: 0, rz: 0 })
+  },
+  arcade: {
+    enter: (u) => ({ dx: 0, dy: (1 - u) * -2.2, dz: 0, sx: 0.75 + u * 0.25, sy: 0.75 + u * 0.25, sz: 0.75 + u * 0.25, rx: (1 - u) * 0.25, ry: (1 - u) * 0.32, rz: 0 }),
+    exit: (u) => ({ dx: u * -2.6, dy: u * 0.15, dz: u * -0.7, sx: Math.max(0.08, 1 - u * 0.92), sy: Math.max(0.08, 1 - u * 0.92), sz: Math.max(0.08, 1 - u * 0.92), rx: 0, ry: u * -0.7, rz: u * 0.1 })
+  },
+  'pixel-era': {
+    enter: (u) => ({ dx: 0, dy: (1 - u) * 2.3, dz: 0, sx: 0.7 + u * 0.3, sy: 0.7 + u * 0.3, sz: 0.7 + u * 0.3, rx: (1 - u) * -0.18, ry: (1 - u) * -0.4, rz: 0 }),
+    exit: (u) => ({ dx: 0, dy: 0, dz: 0, sx: 1 - u * 0.15, sy: 1 - u * 0.15, sz: Math.max(0.04, 1 - u * 0.96), rx: 0, ry: u * 0.48, rz: 0 })
+  },
+  '3d-revolution': {
+    enter: (u) => ({ dx: 0, dy: 0, dz: (1 - u) * 0.7, sx: 0.75 + u * 0.25, sy: 0.75 + u * 0.25, sz: 0.05 + u * 0.95, rx: (1 - u) * -0.25, ry: (1 - u) * -0.85, rz: 0 }),
+    exit: (u) => ({ dx: u * 0.45, dy: u * 0.22, dz: u * -1.1, sx: Math.max(0.06, 1 - u * 0.94), sy: Math.max(0.06, 1 - u * 0.94), sz: Math.max(0.06, 1 - u * 0.94), rx: 0, ry: u * 1.1, rz: 0 })
+  },
+  'online-era': {
+    enter: (u) => ({ dx: (1 - u) * 2.6, dy: 0, dz: (1 - u) * -0.5, sx: 0.45 + u * 0.55, sy: 0.45 + u * 0.55, sz: 0.45 + u * 0.55, rx: 0, ry: (1 - u) * 0.58, rz: 0 }),
+    exit: (u) => ({ dx: 0, dy: u * -2.0, dz: 0, sx: Math.max(0.06, 1 - u * 0.94), sy: Math.max(0.06, 1 - u * 0.94), sz: Math.max(0.06, 1 - u * 0.94), rx: u * 0.22, ry: u * -0.8, rz: 0 })
+  },
+  'modern-era': {
+    enter: (u) => ({ dx: (1 - u) * -2.0, dy: (1 - u) * 0.35, dz: (1 - u) * 0.6, sx: 0.55 + u * 0.45, sy: 0.55 + u * 0.45, sz: 0.55 + u * 0.45, rx: 0, ry: (1 - u) * 0.95, rz: 0 }),
+    exit: (u) => ({ dx: 0, dy: u * 1.9, dz: 0, sx: Math.max(0.06, 1 - u * 0.94), sy: Math.max(0.06, 1 - u * 0.94), sz: Math.max(0.06, 1 - u * 0.94), rx: 0, ry: u * 0.65, rz: 0 })
+  },
+  future: {
+    enter: (u) => ({ dx: 0, dy: (1 - u) * 0.35, dz: 0, sx: 0.06 + u * 0.94, sy: 0.06 + u * 0.94, sz: 0.06 + u * 0.94, rx: 0, ry: (1 - u) * -2.2, rz: (1 - u) * 0.4 }),
+    exit: (u) => ({ dx: 0, dy: u * 0.85, dz: u * -1.4, sx: Math.max(0.06, 1 - u * 0.94), sy: Math.max(0.06, 1 - u * 0.94), sz: Math.max(0.06, 1 - u * 0.94), rx: 0, ry: u * 0.95, rz: 0 })
   }
 };
 
@@ -89,18 +169,17 @@ export class SceneManager {
 
     this.webglSupported = true;
     this.renderer = null;
-    this.composer = null;
-    this.bloomPass = null;
     this.scene = new THREE.Scene();
     this.fogColor = new THREE.Color(0x050814);
     this.targetFogColor = new THREE.Color(0x050814);
-    this.scene.fog = new THREE.FogExp2(this.fogColor.getHex(), 0.042);
+    this.scene.fog = new THREE.FogExp2(this.fogColor.getHex(), 0.038);
 
     this.camera = new THREE.PerspectiveCamera(42, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 70);
     this.cameraTarget = new THREE.Vector3(1.15, 0.4, 0);
     this.baseCamPos = new THREE.Vector3(0.25, 1.0, 5.15);
     this.camera.position.copy(this.baseCamPos);
 
+    this.isMobileViewport = window.innerWidth <= 960;
     this.loadedChapters = new Map();
     this.loadingPromises = new Map();
     this.chapterScrollMap = new Map();
@@ -108,10 +187,14 @@ export class SceneManager {
     this.chapterProgress = 0.5;
     this.smoothProgress = 0.5;
     this.scrollVelocity = 0;
+    this.lastScrollAt = 0;
     this.isFocused = false;
     this.opacity = 0;
     this.globalEnvMap = null;
+    this.neonEnvMap = null;
     this.transitionFX = null;
+    this._tunnelTravel = 0;
+    this._warmupStarted = false;
 
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2(-99, -99);
@@ -119,9 +202,11 @@ export class SceneManager {
 
     this._initRenderer();
     if (this.webglSupported) {
+      this._warmupTarget = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true });
+      this._initGlobalLightingRig();
       this._initDepthTunnel();
       this.transitionFX = new TransitionFX(this.scene);
-      this._initComposer();
+      this._prewarmTransitionFX();
       this._initGlobalHDRI();
       this._bindEvents();
     }
@@ -134,13 +219,14 @@ export class SceneManager {
         canvas: this.canvas,
         antialias: preset.antialias,
         alpha: true,
-        powerPreference: 'high-performance'
+        powerPreference: 'high-performance',
+        stencil: false
       });
       this.renderer.setPixelRatio(this.perf.getPixelRatio());
       this.renderer.setSize(window.innerWidth, window.innerHeight, false);
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      this.renderer.toneMappingExposure = 1.0;
+      this.renderer.toneMappingExposure = 1.04;
     } catch (err) {
       console.warn('[GAMEVERSE] WebGL initialization failed, enabling fallback mode:', err);
       this.webglSupported = false;
@@ -149,44 +235,66 @@ export class SceneManager {
     }
   }
 
-  _initComposer() {
-    const preset = this.perf.getPreset();
-    const w = window.innerWidth;
-    const h = Math.max(1, window.innerHeight);
+  /**
+   * Permanent constant-count lighting rig on this.scene so showing/hiding chapters
+   * never changes light uniform counts and never triggers mid-scroll shader recompilation.
+   */
+  _initGlobalLightingRig() {
+    this.hemiLight = new THREE.HemisphereLight(0x60a5fa, 0x050814, 1.35);
+    this.keyLight = new THREE.DirectionalLight(0xf8fafc, 2.35);
+    this.keyLight.position.set(2.4, 4.0, 3.6);
 
-    this.composer = new EffectComposer(this.renderer);
-    this.composer.setPixelRatio(this.perf.getPixelRatio());
-    this.composer.setSize(w, h);
+    this.fillLightA = new THREE.PointLight(0x38bdf8, 5.5, 13, 1.8);
+    this.fillLightA.position.set(-1.5, 2.2, 2.6);
 
-    const renderPass = new RenderPass(this.scene, this.camera);
-    renderPass.clearAlpha = 0;
-    this.composer.addPass(renderPass);
+    this.fillLightB = new THREE.PointLight(0xa855f7, 4.8, 13, 1.8);
+    this.fillLightB.position.set(2.8, 2.0, 2.2);
 
-    this.bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(w, h),
-      preset.id === 'high' ? 0.32 : 0.24,
-      0.45,
-      1.06
-    );
-    this.composer.addPass(this.bloomPass);
+    this._targetLightColors = {
+      hemiSky: new THREE.Color(0x60a5fa),
+      hemiGround: new THREE.Color(0x050814),
+      keyColor: new THREE.Color(0xf8fafc),
+      keyPos: new THREE.Vector3(2.4, 4.0, 3.6),
+      fillAColor: new THREE.Color(0x38bdf8),
+      fillAPos: new THREE.Vector3(-1.5, 2.2, 2.6),
+      fillBColor: new THREE.Color(0xa855f7),
+      fillBPos: new THREE.Vector3(2.8, 2.0, 2.2)
+    };
 
-    const outputPass = new OutputPass();
-    this.composer.addPass(outputPass);
+    this.scene.add(this.hemiLight, this.keyLight, this.fillLightA, this.fillLightB);
+  }
+
+  _prewarmTransitionFX() {
+    if (!this.renderer || !this.transitionFX || !this._warmupTarget) return;
+    const fx = this.transitionFX;
+    const prev = fx.group.visible;
+    fx.group.visible = true;
+    fx.crtBeam.visible = true;
+    fx.vortexMesh.visible = true;
+    fx.streakMesh.visible = true;
+    fx.holoRing.visible = true;
+    this.renderer.setRenderTarget(this._warmupTarget);
+    this.renderer.render(this.scene, this.camera);
+    this.renderer.setRenderTarget(null);
+    fx.group.visible = prev;
   }
 
   async _initGlobalHDRI() {
-    if (!this.perf.getPreset().hdr) return;
+    if (!this.perf.getPreset().hdr || this.globalEnvMap) return;
     const hdr = await this.assetLoader.loadHDRI('/assets/environments/studio_small_09_1k.hdr');
     if (!hdr || !this.renderer) return;
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.globalEnvMap = pmrem.fromEquirectangular(hdr).texture;
     pmrem.dispose();
     this.scene.environment = this.globalEnvMap;
-    this.scene.environmentIntensity = 0.62;
+    this.scene.environmentIntensity = 0.72;
   }
 
+  /**
+   * Zero-CPU GPU shader depth field — scrolls smoothly without uploading vertex buffers per frame.
+   */
   _initDepthTunnel() {
-    const count = 180;
+    const count = 170;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
@@ -197,11 +305,40 @@ export class SceneManager {
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const mat = new THREE.PointsMaterial({
-      color: 0xa5f3fc,
-      size: 0.045,
+
+    this.tunnelUniforms = {
+      uTravel: { value: 0 },
+      uColor: { value: new THREE.Color(0xa5f3fc) },
+      uOpacity: { value: 0.45 }
+    };
+    const mat = new THREE.ShaderMaterial({
+      uniforms: this.tunnelUniforms,
+      vertexShader: `
+        uniform float uTravel;
+        varying float vFade;
+        void main() {
+          vec3 p = position;
+          float span = 22.0;
+          p.z = mod(p.z + uTravel + 14.0, span) - 14.0;
+          vFade = smoothstep(-14.0, -7.0, p.z) * (1.0 - smoothstep(4.5, 8.0, p.z));
+          vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+          gl_PointSize = 11.0 / max(1.0, -mvPos.z);
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uOpacity;
+        varying float vFade;
+        void main() {
+          vec2 c = gl_PointCoord - vec2(0.5);
+          float d = length(c);
+          if (d > 0.5) discard;
+          float a = smoothstep(0.5, 0.05, d) * uOpacity * vFade;
+          gl_FragColor = vec4(uColor, a);
+        }
+      `,
       transparent: true,
-      opacity: 0.48,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
@@ -262,35 +399,32 @@ export class SceneManager {
 
   setScrollVelocity(v) {
     this.scrollVelocity = v || 0;
+    if (Math.abs(this.scrollVelocity) > 0.05) {
+      this.lastScrollAt = performance.now();
+    }
   }
 
   resize() {
     if (!this.webglSupported || !this.renderer) return;
     const w = window.innerWidth;
     const h = Math.max(1, window.innerHeight);
+    this.isMobileViewport = w <= 960;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     const dpr = this.perf.getPixelRatio();
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
-    if (this.composer) {
-      this.composer.setPixelRatio(dpr);
-      this.composer.setSize(w, h);
-    }
-    if (this.bloomPass) {
-      this.bloomPass.setSize(w, h);
-    }
     this._applyResponsiveStageOffset();
   }
 
   _applyResponsiveStageOffset() {
-    const mobile = window.innerWidth <= 960;
+    const mobile = this.isMobileViewport;
     for (const entry of this.loadedChapters.values()) {
       const stage = entry.group.children[0];
       if (!stage) continue;
-      stage.userData.baseX = mobile ? 0 : 1.55;
+      stage.userData.baseX = mobile ? 0 : 2.08;
       stage.userData.baseY = mobile ? 0.78 : -0.45;
-      stage.userData.baseScale = mobile ? 0.68 : 1.0;
+      stage.userData.baseScale = mobile ? 0.68 : 0.94;
     }
   }
 
@@ -299,17 +433,106 @@ export class SceneManager {
     const preset = this.perf.getPreset();
     const dpr = this.perf.getPixelRatio();
     this.renderer.setPixelRatio(dpr);
-    if (this.composer) this.composer.setPixelRatio(dpr);
-    if (this.bloomPass) {
-      this.bloomPass.enabled = preset.id !== 'performance';
-      this.bloomPass.strength = preset.id === 'high' ? 0.32 : 0.24;
-    }
     if (preset.hdr && !this.globalEnvMap) {
       this._initGlobalHDRI();
     } else if (!preset.hdr) {
       this.scene.environment = null;
     } else if (this.globalEnvMap) {
       this.scene.environment = this.globalEnvMap;
+    }
+  }
+
+  _waitUntilScrollCalm() {
+    return new Promise((resolve) => {
+      const check = () => {
+        const idleMs = performance.now() - this.lastScrollAt;
+        if (Math.abs(this.scrollVelocity) < 0.12 && (this.lastScrollAt === 0 || idleMs > 520)) {
+          resolve();
+        } else {
+          setTimeout(check, 160);
+        }
+      };
+      check();
+    });
+  }
+
+  /**
+   * Loads Beginning & Arcade right on landing, then paces remaining chapters ONLY during
+   * scroll-idle windows and yields frames between GPU texture uploads so scrolling never stalls.
+   */
+  warmupAllChapters() {
+    if (this._warmupStarted || !this.webglSupported) return;
+    this._warmupStarted = true;
+    const ids = this.chapters.map((c) => c.id);
+    let idx = 0;
+
+    const step = async () => {
+      if (idx >= ids.length) return;
+      const id = ids[idx++];
+      if (idx > 2) {
+        await this._waitUntilScrollCalm();
+      }
+      await this.ensureChapterLoaded(id);
+      setTimeout(() => requestAnimationFrame(step), idx <= 2 ? 40 : 140);
+    };
+
+    setTimeout(step, 120);
+  }
+
+  async _prewarmChapterTexturesAndShaders(sceneInstance) {
+    if (!this.renderer || !sceneInstance?.group) return;
+    const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
+    const seenTextures = [];
+    const seenSet = new Set();
+
+    sceneInstance.group.traverse((child) => {
+      if (child.material) {
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        for (const mat of mats) {
+          if (!mat) continue;
+          for (const key of Object.keys(mat)) {
+            const val = mat[key];
+            if (val && val.isTexture && !seenSet.has(val)) {
+              seenSet.add(val);
+              seenTextures.push(val);
+            }
+          }
+        }
+      }
+    });
+
+    // Spread GPU texture decode & mipmap generation (max 2 textures per frame)
+    for (let i = 0; i < seenTextures.length; i++) {
+      this.renderer.initTexture(seenTextures[i]);
+      if (i % 2 === 1 && i < seenTextures.length - 1) {
+        await nextFrame();
+      }
+    }
+
+    if (typeof this.renderer.compileAsync === 'function') {
+      await this.renderer.compileAsync(sceneInstance.group, this.camera, this.scene).catch(() => {});
+    }
+
+    // Execute tiny 4x4 offscreen GPU render only when not mid-transition scroll
+    if (this._warmupTarget) {
+      await nextFrame();
+      if (this.lastScrollAt > 0 && performance.now() - this.lastScrollAt < 380) {
+        await this._waitUntilScrollCalm();
+      }
+      const prevStates = [];
+      for (const entry of this.loadedChapters.values()) {
+        prevStates.push([entry.group, entry.group.visible]);
+        entry.group.visible = false;
+      }
+      const prevVis = sceneInstance.group.visible;
+      sceneInstance.group.visible = true;
+      this.renderer.setRenderTarget(this._warmupTarget);
+      this.renderer.render(this.scene, this.camera);
+      this.renderer.setRenderTarget(null);
+      sceneInstance.group.visible = prevVis;
+      for (const [grp, vis] of prevStates) {
+        grp.visible = vis;
+      }
     }
   }
 
@@ -326,10 +549,13 @@ export class SceneManager {
       assetLoader: this.assetLoader,
       qualityPreset: this.perf.getPreset(),
       chapterData,
-      renderer: this.renderer
-    }).then((sceneInstance) => {
+      renderer: this.renderer,
+      sceneManager: this
+    }).then(async (sceneInstance) => {
       cacheBaseMaterials(sceneInstance.group);
+      sceneInstance.group.visible = false;
       this.scene.add(sceneInstance.group);
+      await this._prewarmChapterTexturesAndShaders(sceneInstance);
       this.loadedChapters.set(chapterId, sceneInstance);
       this.loadingPromises.delete(chapterId);
       this._applyResponsiveStageOffset();
@@ -351,16 +577,26 @@ export class SceneManager {
       this.scene.environmentIntensity = pose.envIntensity;
     }
 
+    if (this._targetLightColors) {
+      this._targetLightColors.hemiSky.setHex(pose.hemiSky);
+      this._targetLightColors.hemiGround.setHex(pose.hemiGround);
+      this._targetLightColors.keyColor.setHex(pose.keyColor);
+      this._targetLightColors.keyPos.set(...pose.keyPos);
+      this._targetLightColors.fillAColor.setHex(pose.fillAColor);
+      this._targetLightColors.fillAPos.set(...pose.fillAPos);
+      this._targetLightColors.fillBColor.setHex(pose.fillBColor);
+      this._targetLightColors.fillBPos.set(...pose.fillBPos);
+    }
+
     await this.ensureChapterLoaded(chapterId);
     if (this.activeChapterId !== chapterId) return;
 
-    // Ensure every loaded chapter reflects current scroll visibility cleanly
     for (const [id, entry] of this.loadedChapters.entries()) {
       this._applyChapterTransform(id, entry);
     }
 
     if (!this.isFocused) {
-      const mobile = window.innerWidth <= 960;
+      const mobile = this.isMobileViewport;
       const targetLookX = mobile ? 0 : pose.look[0];
       const targetCamX = mobile ? 0 : pose.pos[0];
       const targetCamZ = mobile ? pose.pos[2] + 0.9 : pose.pos[2];
@@ -373,7 +609,7 @@ export class SceneManager {
           x: targetCamX,
           y: pose.pos[1],
           z: targetCamZ,
-          duration: 1.05,
+          duration: 1.0,
           ease: 'power3.out',
           overwrite: 'auto'
         });
@@ -381,31 +617,40 @@ export class SceneManager {
           x: targetLookX,
           y: pose.look[1],
           z: pose.look[2],
-          duration: 1.05,
+          duration: 1.0,
           ease: 'power3.out',
           overwrite: 'auto'
         });
       }
     }
 
-    // Preload adjacent chapters and dispose distant ones
+    // Prioritize adjacent chapters once active scroll pauses; on mobile free distant GPU chapters
     const idx = this.chapters.findIndex((c) => c.id === chapterId);
     if (idx !== -1) {
-      const prev = this.chapters[idx - 1];
-      const next = this.chapters[idx + 1];
-      if (prev) this.ensureChapterLoaded(prev.id);
-      if (next) this.ensureChapterLoaded(next.id);
+      clearTimeout(this._adjPreloadTimer);
+      this._adjPreloadTimer = setTimeout(async () => {
+        if (this.activeChapterId !== chapterId) return;
+        await this._waitUntilScrollCalm();
+        if (this.activeChapterId !== chapterId) return;
+        const prev = this.chapters[idx - 1];
+        const next = this.chapters[idx + 1];
+        if (prev && !this.loadedChapters.has(prev.id)) await this.ensureChapterLoaded(prev.id);
+        if (next && !this.loadedChapters.has(next.id)) await this.ensureChapterLoaded(next.id);
+      }, 360);
 
-      for (const [id] of this.loadedChapters) {
-        const otherIdx = this.chapters.findIndex((c) => c.id === id);
-        if (otherIdx !== -1 && Math.abs(otherIdx - idx) > 2) {
-          this.disposeChapter(id);
+      if (this.perf.isMobile) {
+        for (const [id] of this.loadedChapters) {
+          const otherIdx = this.chapters.findIndex((c) => c.id === id);
+          if (otherIdx !== -1 && Math.abs(otherIdx - idx) > 2) {
+            this.disposeChapter(id);
+          }
         }
       }
     }
   }
 
   updateChapterScroll(chapterId, sectionProgress) {
+    this.lastScrollAt = performance.now();
     const p = Math.max(0, Math.min(1, sectionProgress));
     this.chapterScrollMap.set(chapterId, p);
 
@@ -429,8 +674,6 @@ export class SceneManager {
   _updateTransitionBridge() {
     if (!this.transitionFX || this.perf.reducedMotion) return;
 
-    // Check every adjacent chapter pair for active seam transition
-    // Remember: with 120vh sections, boundary crosses screen center at p_A = 0.773 and p_B = 0.227
     let bestPair = null;
     let bestIntensity = 0;
     let bestProgress = 0;
@@ -441,7 +684,6 @@ export class SceneManager {
       const pA = this.chapterScrollMap.get(aId) ?? 0;
       const pB = this.chapterScrollMap.get(bId) ?? 0;
 
-      // Seam window spans pA in [0.62 .. 0.89] (equivalently pB in [0.08 .. 0.35])
       if (pA > 0.62 && pA < 0.89 && pB > 0.06 && pB < 0.36) {
         const progress = Math.max(0, Math.min(1, (pA - 0.62) / 0.27));
         const bell = Math.sin(progress * Math.PI);
@@ -453,7 +695,6 @@ export class SceneManager {
       }
     }
 
-    // Also handle Opening -> Beginning seam when beginning is entering [0.16..0.38]
     const pBeg = this.chapterScrollMap.get('beginning') ?? 0;
     if (pBeg > 0.14 && pBeg < 0.36 && bestIntensity < 0.1) {
       const progress = (pBeg - 0.14) / 0.22;
@@ -462,7 +703,7 @@ export class SceneManager {
       bestPair = 'opening->beginning';
     }
 
-    this.transitionFX.update(bestPair, bestIntensity, bestProgress);
+    this.transitionFX.update(bestPair, bestIntensity, bestProgress, this.isMobileViewport);
   }
 
   _applyChapterTransform(chapterId, entry) {
@@ -471,9 +712,6 @@ export class SceneManager {
       p = chapterId === this.activeChapterId ? 0.5 : 0.0;
     }
 
-    // Strict non-overlapping timing math for 120vh sections:
-    // Outgoing finishes cleanly at p = 0.755; Incoming starts cleanly at p = 0.245!
-    // At the exact boundary seam (p_out = 0.773, p_in = 0.227), NEITHER overlaps the other!
     const enter = smoothstep(0.245, 0.395, p);
     const exit = 1.0 - smoothstep(0.605, 0.755, p);
     const weight = enter * exit;
@@ -516,7 +754,11 @@ export class SceneManager {
 
         const gentlePivot = (p - 0.5) * 0.26;
         stage.position.set(baseX + dx, baseY + dy, dz);
-        stage.scale.set(baseScale * sx, baseScale * sy, baseScale * sz);
+        stage.scale.set(
+          Math.max(0.002, baseScale * sx),
+          Math.max(0.002, baseScale * sy),
+          Math.max(0.002, baseScale * sz)
+        );
         stage.rotation.set(rx, ry + gentlePivot, rz);
       }
     }
@@ -560,7 +802,7 @@ export class SceneManager {
     this.isFocused = false;
     if (this.activeChapterId) {
       const pose = CHAPTER_CAMERA_POSES[this.activeChapterId] || CHAPTER_CAMERA_POSES.beginning;
-      const mobile = window.innerWidth <= 960;
+      const mobile = this.isMobileViewport;
       gsap.to(this.baseCamPos, {
         x: mobile ? 0 : pose.pos[0],
         y: pose.pos[1],
@@ -590,8 +832,20 @@ export class SceneManager {
   update(dt, elapsed) {
     if (!this.webglSupported || !this.renderer || this.opacity <= 0.01) return;
 
-    this.fogColor.lerp(this.targetFogColor, Math.min(1, dt * 3.5));
+    const lightLerp = Math.min(1, dt * 4.2);
+    this.fogColor.lerp(this.targetFogColor, lightLerp);
     this.scene.fog.color.copy(this.fogColor);
+
+    if (this._targetLightColors) {
+      this.hemiLight.color.lerp(this._targetLightColors.hemiSky, lightLerp);
+      this.hemiLight.groundColor.lerp(this._targetLightColors.hemiGround, lightLerp);
+      this.keyLight.color.lerp(this._targetLightColors.keyColor, lightLerp);
+      this.keyLight.position.lerp(this._targetLightColors.keyPos, lightLerp);
+      this.fillLightA.color.lerp(this._targetLightColors.fillAColor, lightLerp);
+      this.fillLightA.position.lerp(this._targetLightColors.fillAPos, lightLerp);
+      this.fillLightB.color.lerp(this._targetLightColors.fillBColor, lightLerp);
+      this.fillLightB.position.lerp(this._targetLightColors.fillBPos, lightLerp);
+    }
 
     this.smoothProgress += (this.chapterProgress - this.smoothProgress) * Math.min(1, dt * 6);
 
@@ -601,24 +855,18 @@ export class SceneManager {
       }
     }
 
-    if (this.depthTunnel && !this.perf.reducedMotion) {
-      const posAttr = this.depthTunnel.geometry.attributes.position;
+    if (this.tunnelUniforms && !this.perf.reducedMotion) {
       const speed = 0.55 + Math.min(9, Math.abs(this.scrollVelocity) * 0.16);
       const dir = this.scrollVelocity < -0.5 ? -1 : 1;
-      for (let i = 0; i < posAttr.count; i++) {
-        let z = posAttr.getZ(i) + dt * speed * dir;
-        if (z > 8) z = -14;
-        if (z < -14) z = 8;
-        posAttr.setZ(i, z);
-      }
-      posAttr.needsUpdate = true;
+      this._tunnelTravel += dt * speed * dir;
+      this.tunnelUniforms.uTravel.value = this._tunnelTravel;
     }
 
-    const px = !this.perf.reducedMotion && !this.isFocused && this.pointer.x > -2 ? this.pointer.x * 0.26 : 0;
-    const py = !this.perf.reducedMotion && !this.isFocused && this.pointer.y > -2 ? this.pointer.y * 0.13 : 0;
-    const scrollArcX = !this.perf.reducedMotion && !this.isFocused ? Math.sin((this.smoothProgress - 0.5) * Math.PI) * 0.45 : 0;
-    const scrollDollyZ = !this.perf.reducedMotion && !this.isFocused ? Math.cos((this.smoothProgress - 0.5) * Math.PI) * -0.4 : 0;
-    const breathY = !this.perf.reducedMotion && !this.isFocused ? Math.sin(elapsed * 0.85) * 0.04 : 0;
+    const px = !this.perf.reducedMotion && !this.isFocused && this.pointer.x > -2 ? this.pointer.x * 0.24 : 0;
+    const py = !this.perf.reducedMotion && !this.isFocused && this.pointer.y > -2 ? this.pointer.y * 0.12 : 0;
+    const scrollArcX = !this.perf.reducedMotion && !this.isFocused ? Math.sin((this.smoothProgress - 0.5) * Math.PI) * 0.42 : 0;
+    const scrollDollyZ = !this.perf.reducedMotion && !this.isFocused ? Math.cos((this.smoothProgress - 0.5) * Math.PI) * -0.36 : 0;
+    const breathY = !this.perf.reducedMotion && !this.isFocused ? Math.sin(elapsed * 0.85) * 0.035 : 0;
 
     this.camera.position.set(
       this.baseCamPos.x + px + scrollArcX,
@@ -627,11 +875,6 @@ export class SceneManager {
     );
     this.camera.lookAt(this.cameraTarget);
 
-    const preset = this.perf.getPreset();
-    if (this.composer && preset.id !== 'performance') {
-      this.composer.render();
-    } else {
-      this.renderer.render(this.scene, this.camera);
-    }
+    this.renderer.render(this.scene, this.camera);
   }
 }

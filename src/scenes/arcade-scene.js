@@ -2,11 +2,13 @@ import * as THREE from 'three';
 import {
   tagInteractable,
   enhanceMaterialsForRealism,
+  optimizeStaticModel,
   placeOnSurface,
   createCanvasScreen,
   createPedestal,
   createParticleField,
   animateParticleField,
+  createGlowHalo,
   buildProceduralFallbackBox
 } from './scene-helpers.js';
 
@@ -21,7 +23,7 @@ export async function createArcadeScene({ assetLoader, qualityPreset, chapterDat
   const grid = new THREE.GridHelper(12, 24, 0xec4899, 0x22d3ee);
   grid.position.y = -0.16;
   grid.material.transparent = true;
-  grid.material.opacity = 0.4;
+  grid.material.opacity = 0.36;
   stage.add(grid);
 
   const pedestal = createPedestal(2.5, 0x1a0830, 0xec4899);
@@ -32,13 +34,19 @@ export async function createArcadeScene({ assetLoader, qualityPreset, chapterDat
     assetLoader.loadModel('/assets/3d/arcade/television_01/Television_01_1k.gltf')
   ]);
 
-  // Left-center: Camera-facing detailed arcade cabinet with glowing Pong billboard above
   const cabinetGroup = new THREE.Group();
   cabinetGroup.position.set(-0.55, 0.015, 0.28);
   cabinetGroup.rotation.y = 0.24;
 
   if (arcadeDetailed) {
-    enhanceMaterialsForRealism(arcadeDetailed, 0.9);
+    optimizeStaticModel(arcadeDetailed, { smoothAngle: Math.PI / 5, mergeByMaterial: true });
+    enhanceMaterialsForRealism(arcadeDetailed, 1.05, 'abs');
+    arcadeDetailed.traverse((child) => {
+      if (child.isMesh && child.material && 'clearcoat' in child.material) {
+        child.material.clearcoat = 0.45;
+        child.material.clearcoatRoughness = 0.22;
+      }
+    });
     assetLoader.normalizeAndCenter(arcadeDetailed, 1.95);
     arcadeDetailed.rotation.y = Math.PI / 2;
     placeOnSurface(arcadeDetailed, 0);
@@ -47,46 +55,52 @@ export async function createArcadeScene({ assetLoader, qualityPreset, chapterDat
     cabinetGroup.add(buildProceduralFallbackBox(0xec4899, 0.9, 1.7, 0.9));
   }
 
-  const pongScreen = createCanvasScreen(256, 160, (ctx, w, h, t) => {
+  const pongScreen = createCanvasScreen(512, 320, (ctx, w, h, t) => {
     ctx.fillStyle = '#080316';
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = '#22d3ee';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(4, 4, w - 8, h - 8);
+    ctx.lineWidth = 6;
+    ctx.strokeRect(8, 8, w - 16, h - 16);
 
-    ctx.fillStyle = 'rgba(236, 72, 153, 0.35)';
-    for (let y = 16; y < h - 16; y += 16) {
-      ctx.fillRect(w / 2 - 2, y, 4, 8);
+    ctx.fillStyle = 'rgba(236, 72, 153, 0.4)';
+    for (let y = 32; y < h - 32; y += 28) {
+      ctx.fillRect(w / 2 - 4, y, 8, 16);
     }
 
-    const p1Y = 58 + Math.sin(t * 2.2) * 38;
-    const p2Y = 58 + Math.cos(t * 2.0) * 38;
+    const p1Y = 116 + Math.sin(t * 2.2) * 76;
+    const p2Y = 116 + Math.cos(t * 2.0) * 76;
     ctx.fillStyle = '#22d3ee';
-    ctx.fillRect(20, p1Y, 8, 36);
+    ctx.fillRect(40, p1Y, 16, 72);
     ctx.fillStyle = '#ec4899';
-    ctx.fillRect(w - 28, p2Y, 8, 36);
+    ctx.fillRect(w - 56, p2Y, 16, 72);
 
-    const bx = w / 2 + Math.sin(t * 2.8) * 86;
-    const by = h / 2 + Math.cos(t * 3.7) * 52;
+    const bx = w / 2 + Math.sin(t * 2.8) * 172;
+    const by = h / 2 + Math.cos(t * 3.7) * 104;
     ctx.fillStyle = '#facc15';
-    ctx.fillRect(bx - 5, by - 5, 10, 10);
+    ctx.fillRect(bx - 9, by - 9, 18, 18);
 
     ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 14px monospace';
-    ctx.fillText('PONG // 1972', 78, 24);
+    ctx.font = 'bold 26px monospace';
+    ctx.fillText('PONG // 1972', 162, 46);
   });
 
-  const marqueeMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.18, 0.74),
-    new THREE.MeshBasicMaterial({ map: pongScreen.texture, side: THREE.DoubleSide })
+  const marqueeFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(1.22, 0.78, 0.05),
+    new THREE.MeshPhysicalMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.75, clearcoat: 0.6 })
   );
-  marqueeMesh.position.set(0.0, 2.38, 0);
-  cabinetGroup.add(marqueeMesh);
+  marqueeFrame.position.set(0.0, 2.38, -0.03);
+  const marqueeMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.14, 0.7),
+    new THREE.MeshBasicMaterial({ map: pongScreen.texture })
+  );
+  marqueeMesh.position.set(0.0, 2.38, 0.0);
+  const marqueeHalo = createGlowHalo(0xec4899, 2.1, 0.28);
+  marqueeHalo.position.set(0.0, 2.38, -0.1);
+  cabinetGroup.add(marqueeFrame, marqueeMesh, marqueeHalo);
 
   tagInteractable(cabinetGroup, { ...chapterData.interactiveObjects[0], chapterId: chapterData.id });
   stage.add(cabinetGroup);
 
-  // Right: 1970s Wood CRT TV cleanly spaced away from arcade cabinet
   const tvGroup = new THREE.Group();
   tvGroup.position.set(0.95, 0.015, 0.05);
   tvGroup.rotation.y = -0.36;
@@ -102,17 +116,8 @@ export async function createArcadeScene({ assetLoader, qualityPreset, chapterDat
   stage.add(tvGroup);
 
   const pCount = Math.round(140 * qualityPreset.particleScale);
-  const particles = createParticleField(pCount, 0x22d3ee, 5.4, 0.06);
+  const particles = createParticleField(pCount, 0x22d3ee, 5.4, 0.055);
   group.add(particles);
-
-  const amb = new THREE.AmbientLight(0x4c1d6e, 1.6);
-  const key = new THREE.DirectionalLight(0xfdf4ff, 2.1);
-  key.position.set(1.8, 3.6, 4.2);
-  const neonPink = new THREE.PointLight(0xec4899, 6.4, 12);
-  neonPink.position.set(-1.2, 2.4, 2.8);
-  const neonCyan = new THREE.PointLight(0x22d3ee, 6.4, 12);
-  neonCyan.position.set(3.4, 2.2, 2.8);
-  group.add(amb, key, neonPink, neonCyan);
 
   let localProgress = 0.5;
 
@@ -126,7 +131,10 @@ export async function createArcadeScene({ assetLoader, qualityPreset, chapterDat
       pongScreen.update(dt, elapsed);
       if (!reducedMotion) {
         grid.position.z = ((localProgress * 2.5) % 1.0) - 0.5;
-        marqueeMesh.position.y = 2.35 + Math.sin(elapsed * 2.0) * 0.07;
+        const bob = 2.35 + Math.sin(elapsed * 2.0) * 0.07;
+        marqueeMesh.position.y = bob;
+        marqueeFrame.position.y = bob;
+        marqueeHalo.position.y = bob;
         animateParticleField(particles, elapsed, 0.25);
       }
     },

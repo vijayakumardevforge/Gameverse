@@ -40,6 +40,7 @@ export class AssetLoader {
         url,
         (gltf) => {
           const root = gltf.scene || gltf.scenes[0];
+          this._tagSharedResources(root);
           this.modelCache.set(url, root);
           this.pendingModels.delete(url);
           resolve(root);
@@ -59,8 +60,38 @@ export class AssetLoader {
     return loaded ? this.cloneModel(loaded) : null;
   }
 
+  _tagSharedResources(root) {
+    root.traverse((child) => {
+      if (child.geometry) {
+        child.geometry.userData._sharedAsset = true;
+      }
+      if (child.material) {
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        for (const mat of mats) {
+          if (!mat) continue;
+          for (const key of Object.keys(mat)) {
+            const val = mat[key];
+            if (val && typeof val === 'object' && val.isTexture) {
+              val.userData._sharedAsset = true;
+            }
+          }
+        }
+      }
+    });
+  }
+
   cloneModel(root) {
     const clone = root.clone(true);
+    // Clone material instances so per-chapter shaders/maps never mutate cached originals
+    clone.traverse((child) => {
+      if (child.isMesh && child.material) {
+        if (Array.isArray(child.material)) {
+          child.material = child.material.map((m) => (m ? m.clone() : m));
+        } else {
+          child.material = child.material.clone();
+        }
+      }
+    });
     return clone;
   }
 
@@ -110,6 +141,7 @@ export class AssetLoader {
       this.textureLoader.load(
         url,
         (tex) => {
+          tex.userData._sharedAsset = true;
           this.textureCache.set(url, tex);
           resolve(tex);
         },
@@ -122,18 +154,22 @@ export class AssetLoader {
   disposeGroup(group) {
     if (!group) return;
     group.traverse((child) => {
-      if (child.isMesh || child.isPoints || child.isLine) {
-        if (child.geometry) child.geometry.dispose();
+      if (child.isMesh || child.isPoints || child.isLine || child.isSprite) {
+        if (child.geometry && !child.geometry.userData?._sharedAsset) {
+          child.geometry.dispose();
+        }
         const mats = Array.isArray(child.material) ? child.material : [child.material];
         for (const mat of mats) {
           if (!mat) continue;
           for (const key of Object.keys(mat)) {
             const val = mat[key];
-            if (val && typeof val === 'object' && val.isTexture) {
+            if (val && typeof val === 'object' && val.isTexture && !val.userData?._sharedAsset) {
               val.dispose();
             }
           }
-          mat.dispose();
+          if (!mat.userData?._sharedAsset) {
+            mat.dispose();
+          }
         }
       }
     });
