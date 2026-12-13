@@ -1,0 +1,72 @@
+/* =====================================================================
+   RETRO PIXEL & CRT ERAS (Opening, Ch 01 Beginning, Ch 02 Arcade, Ch 03 Pixel Era)
+   ===================================================================== */
+
+body[data-era='opening'] {
+  --era-bg: #0c0b2a;
+  --era-surface: rgba(12, 11, 42, 0.84);
+  --era-surface-solid: #110f3d;
+  --era-border: #38bdf8;
+  --era-accent: #facc15;
+  --era-accent-2: #f43f5e;
+  --era-text: #f8fafc;
+  --era-muted: #cbd5e1;
+  --era-font-heading: var(--font-pixel);
+  --era-font-body: var(--font-pixel-sub);
+  --era-radius: 0px;
+  --era-shadow: 6px 6px 0 #7e22ce;
+  --scanline-opacity: 0.2;
+}
+
+body[data-era='beginning'] {
+  --era-bg: #04130a;
+  --era-surface: rgba(5, 24, 13, 0.88);
+  --era-surface-solid: #061e10;
+  --era-border: #22c55e;
+  --era-accent: #4ade80;
+  --era-accent-2: #86efac;
+  --era-text: #dcfce7;
+  --era-muted: #86efac;
+  --era-font-heading: var(--font-pixel);
+  --era-font-body: var(--font-retro-mono);
+  --era-radius: 2px;
+  --era-shadow: 0 0 24px rgba(34, 197, 94, 0.26);
+  --scanline-opacity: 0.32;
+}
+
+body[data-era='beginning'] .chapter-panel {
+  border-width: 2px;
+  box-shadow: inset 0 0 28px rgba(34, 197, 94, 0.14), 0 0 24px rgba(34, 197, 94, 0.25);
+}
+
+body[data-era='arcade'] {
+  --era-bg: #150826;
+  --era-surface: rgba(24, 8, 44, 0.86);
+  --era-surface-solid: #1e0a36;
+  --era-border: #ec4899;
+  --era-accent: #22d3ee;
+  --era-accent-2: #f43f5e;
+  --era-text: #fdf4ff;
+  --era-muted: #f5d0fe;
+  --era-font-heading: var(--font-pixel);
+  --era-font-body: var(--font-pixel-sub);
+  --era-radius: 0px;
+  --era-shadow: 6px 6px 0 #22d3ee, -3px -3px 0 #ec4899;
+  --scanline-opacity: 0.26;
+}
+
+body[data-era='pixel-era'] {
+  --era-bg: #131d47;
+  --era-surface: rgba(19, 29, 71, 0.88);
+  --era-surface-solid: #172554;
+  --era-border: #facc15;
+  --era-accent: #facc15;
+  --era-accent-2: #ef4444;
+  --era-text: #ffffff;
+  --era-muted: #dbeafe;
+  --era-font-heading: var(--font-pixel);
+  --era-font-body: var(--font-pixel-sub);
+  --era-radius: 0px;
+  --era-shadow: 6px 6px 0 #ef4444, 10px 10px 0 #090d24;
+  --scanline-opacity: 0.16;
+}

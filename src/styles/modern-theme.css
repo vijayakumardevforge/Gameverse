@@ -1,0 +1,65 @@
+/* =====================================================================
+   POLYGONS, NETWORKS & REALISM (Ch 04 3D Revolution, Ch 05 Online, Ch 06 Modern)
+   ===================================================================== */
+
+body[data-era='3d-revolution'] {
+  --era-bg: #0f172a;
+  --era-surface: rgba(22, 28, 56, 0.86);
+  --era-surface-solid: #161c38;
+  --era-border: #818cf8;
+  --era-accent: #38bdf8;
+  --era-accent-2: #c084fc;
+  --era-text: #f1f5f9;
+  --era-muted: #cbd5e1;
+  --era-font-heading: var(--font-display);
+  --era-font-body: var(--font-body);
+  --era-radius: 4px;
+  --era-shadow: 8px 8px 0 rgba(56, 189, 248, 0.25);
+  --scanline-opacity: 0.05;
+}
+
+body[data-era='3d-revolution'] .hud-brand-mark {
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+body[data-era='online-era'] {
+  --era-bg: #07131f;
+  --era-surface: rgba(8, 25, 44, 0.84);
+  --era-surface-solid: #091d33;
+  --era-border: #0ea5e9;
+  --era-accent: #10b981;
+  --era-accent-2: #38bdf8;
+  --era-text: #ecfeff;
+  --era-muted: #bae6fd;
+  --era-font-heading: var(--font-display);
+  --era-font-body: var(--font-body);
+  --era-radius: 10px;
+  --era-shadow: 0 18px 42px rgba(14, 165, 233, 0.2);
+  --scanline-opacity: 0;
+}
+
+body[data-era='online-era'] .hud-brand-mark {
+  border-radius: 50%;
+}
+
+body[data-era='modern-era'] {
+  --era-bg: #090b10;
+  --era-surface: rgba(15, 19, 28, 0.82);
+  --era-surface-solid: #111622;
+  --era-border: rgba(255, 255, 255, 0.22);
+  --era-accent: #38bdf8;
+  --era-accent-2: #f97316;
+  --era-text: #f8fafc;
+  --era-muted: #cbd5e1;
+  --era-font-heading: var(--font-display);
+  --era-font-body: var(--font-body);
+  --era-radius: 14px;
+  --era-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --scanline-opacity: 0;
+}
+
+body[data-era='modern-era'] .hud-brand-mark {
+  border-radius: 4px;
+  box-shadow: 0 0 14px var(--era-accent);
+}

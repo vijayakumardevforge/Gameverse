@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GAMEVERSE: From Pixels to Reality — An interactive 3D journey through the evolution of video games from 1950s oscilloscopes to speculative futures." />
+  <title>GAMEVERSE — From Pixels to Reality</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@500;600;700&family=VT323&display=swap"
+    rel="stylesheet"
+  />
+</head>
+<body data-era="opening" data-quality="balanced">
+  <!-- Pixel Loading Experience (non-blocking for background chapters) -->
+  <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+    <div class="loading-pixel-frame">
+      <div class="loading-logo">GAMEVERSE</div>
+      <div class="loading-tagline">FROM PIXELS TO REALITY.</div>
+      <div class="loading-sprite-track" aria-hidden="true">
+        <div class="loading-sprite-runner"></div>
+      </div>
+      <div class="loading-bar-wrap">
+        <div id="loading-bar-fill" class="loading-bar-fill" style="width: 0%"></div>
+      </div>
+      <div class="loading-meta">
+        <span id="loading-status">BOOTING 8-BIT PIXEL ENGINE...</span>
+        <span id="loading-percent">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixed Visual Stages -->
+  <div id="stage-container" class="stage-container" aria-hidden="true">
+    <canvas id="pixel-stage" class="stage-canvas stage-canvas--pixel"></canvas>
+    <canvas id="webgl-stage" class="stage-canvas stage-canvas--webgl"></canvas>
+    <div id="crt-scanlines" class="crt-scanlines"></div>
+    <div id="era-vignette" class="era-vignette"></div>
+  </div>
+
+  <!-- WebGL Unavailable Fallback Notice -->
+  <div id="webgl-fallback" class="webgl-fallback hidden" role="alert">
+    <span>3D WebGL acceleration is unavailable in this browser — running interactive 2D Canvas &amp; SVG Museum Mode.</span>
+  </div>
+
+  <!-- Subtle Hover Reticle / Object Hint -->
+  <div id="object-hover-tooltip" class="object-hover-tooltip hidden" role="tooltip">
+    <span id="hover-tooltip-name"></span>
+    <span class="hover-tooltip-action">CLICK TO INSPECT</span>
+  </div>
+
+  <!-- Minimalist Era-Adaptive Top HUD -->
+  <header id="top-hud" class="top-hud">
+    <a href="#opening" class="hud-brand" aria-label="GAMEVERSE Home">
+      <span class="hud-brand-mark" aria-hidden="true"></span>
+      <span class="hud-brand-text">GAMEVERSE</span>
+    </a>
+
+    <div class="hud-era-readout" aria-live="polite">
+      <span id="hud-era-year" class="hud-era-year">198X</span>
+      <span class="hud-era-sep">//</span>
+      <span id="hud-era-name" class="hud-era-name">PIXEL GENESIS</span>
+    </div>
+
+    <div class="hud-controls">
+      <div class="hud-discovery-pill" id="hud-discovery-pill" title="Hidden Discoveries & Chapters Explored">
+        <span class="hud-icon" data-icon="sparkles"></span>
+        <span id="hud-progress-badge">0/7 ERAS</span>
+        <span class="hud-sep-dot">•</span>
+        <span id="hud-egg-badge">0/7 SECRETS</span>
+      </div>
+
+      <button id="audio-toggle-btn" class="hud-btn" type="button" aria-pressed="false" title="Toggle Ambient Audio (Muted by default)">
+        <span class="hud-icon" data-icon="volume-x"></span>
+        <span class="hud-btn-label">SOUND: OFF</span>
+      </button>
+
+      <div class="hud-settings-wrap">
+        <button id="quality-menu-btn" class="hud-btn" type="button" aria-expanded="false" aria-controls="quality-popover" title="Graphics Quality & Accessibility">
+          <span class="hud-icon" data-icon="sliders"></span>
+          <span class="hud-btn-label" id="quality-label">BALANCED</span>
+        </button>
+
+        <div id="quality-popover" class="quality-popover hidden" role="dialog" aria-label="Performance and Accessibility Settings">
+          <div class="popover-title">RENDER QUALITY</div>
+          <div class="quality-options" role="radiogroup" aria-label="Quality Mode">
+            <button type="button" class="quality-opt" data-quality-mode="performance">
+              <strong>Performance</strong>
+              <small>720p DPR cap, low particles, no shadows</small>
+            </button>
+            <button type="button" class="quality-opt is-active" data-quality-mode="balanced">
+              <strong>Balanced (Default)</strong>
+              <small>Adaptive DPR, mid particles, crisp PBR</small>
+            </button>
+            <button type="button" class="quality-opt" data-quality-mode="high">
+              <strong>High Quality</strong>
+              <small>Full DPR, HDR reflections, rich particles</small>
+            </button>
+          </div>
+          <div class="popover-divider"></div>
+          <label class="motion-toggle">
+            <input type="checkbox" id="reduced-motion-toggle" />
+            <span>Reduced Motion Mode</span>
+          </label>
+          <div class="perf-readout" id="perf-readout">FPS: -- • GPU: AUTO</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating Interactive Gaming Timeline -->
+  <nav id="timeline-rail" class="timeline-rail" aria-label="Gaming History Timeline">
+    <div class="timeline-progress-track">
+      <div id="timeline-progress-fill" class="timeline-progress-fill"></div>
+    </div>
+    <ul id="timeline-nodes" class="timeline-nodes">
+      <!-- Populated dynamically from gaming-history.json -->
+    </ul>
+  </nav>
+
+  <!-- Main Scroll Story Experience -->
+  <main id="story-root" class="story-root">
+    <!-- Section 0: Pixel-Art Opening / Landing Experience -->
+    <section id="opening" class="story-section section-opening" data-chapter-index="0" data-era="opening">
+      <div class="opening-stage-ui">
+        <div class="pixel-badge">PRESS START // 1950 → 2027+</div>
+        <h1 class="opening-logo" data-text="GAMEVERSE">GAMEVERSE</h1>
+        <p class="opening-tagline">FROM PIXELS TO REALITY.</p>
+        <p class="opening-intro">
+          Step inside an interactive museum of playable worlds. Scroll forward in time as 8-bit pixels shatter into polygons, connect across broadband galaxies, and dissolve into tomorrow.
+        </p>
+        <div class="opening-actions">
+          <button id="start-journey-btn" class="pixel-cta-btn" type="button">
+            <span class="cta-arrow" aria-hidden="true">▶</span>
+            <span>START JOURNEY</span>
+          </button>
+          <button id="open-secret-hero-btn" class="pixel-secondary-btn" type="button" title="Inspect our pixel mascot Bit">
+            <span>MEET BIT (8-BIT GUIDE)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="scroll-indicator" id="hero-scroll-indicator">
+        <span class="scroll-indicator-text">SCROLL TO EVOLVE</span>
+        <span class="scroll-indicator-pixels" aria-hidden="true">▼</span>
+      </div>
+    </section>
+
+    <!-- Chapters 01–07 injected seamlessly by app.js from gaming-history.json -->
+    <div id="chapters-container"></div>
+
+    <!-- Engagement Feature: Then vs Now Comparison -->
+    <section id="then-vs-now" class="story-section section-feature section-comparison" data-chapter-index="8" data-era="modern-era">
+      <div class="feature-container">
+        <header class="feature-header">
+          <span class="section-eyebrow">INTERACTIVE EVOLUTION LAB</span>
+          <h2 class="section-heading">THEN VS NOW</h2>
+          <p class="section-lead">Drag the divider to compare how graphics, hardware, input, and virtual worlds transformed across half a century.</p>
+        </header>
+        <div id="comparison-mount"></div>
+      </div>
+    </section>
+
+    <!-- Engagement Feature: Gaming Knowledge Quiz -->
+    <section id="knowledge-quiz" class="story-section section-feature section-quiz" data-chapter-index="9" data-era="future">
+      <div class="feature-container">
+        <header class="feature-header">
+          <span class="section-eyebrow">CURATOR CHALLENGE</span>
+          <h2 class="section-heading">TEST YOUR GAMING HISTORY</h2>
+          <p class="section-lead">Verify milestones from each era or jump straight to your favorite chapter question.</p>
+        </header>
+        <div id="quiz-mount"></div>
+      </div>
+    </section>
+
+    <!-- Discovery Progress & Finale -->
+    <section id="credits-finale" class="story-section section-feature section-credits" data-chapter-index="10" data-era="future">
+      <div class="feature-container">
+        <header class="feature-header">
+          <span class="section-eyebrow">EXPEDITION SUMMARY</span>
+          <h2 class="section-heading">JOURNEY COMPLETE</h2>
+          <p class="section-lead">Review the eras you explored, secrets discovered, and hardware trivia accuracy from 1950 to the future.</p>
+        </header>
+
+        <div id="journey-summary-mount" class="journey-summary-grid"></div>
+
+        <footer class="finale-footer">
+          <button id="back-to-start-btn" class="pixel-cta-btn finale-replay-btn" type="button">
+            <span>↺ REPLAY FROM PIXELS</span>
+          </button>
+          <p class="finale-note">
+            GAMEVERSE • Built with Three.js, GSAP ScrollTrigger &amp; Lenis • Historical sources: Computer History Museum, Museum of Play, MoMA, Smithsonian &amp; hardware archives •
+            <button id="open-credits-btn" class="finale-credits-link" type="button">3D Asset Credits (CC-BY 3.0 / CC0)</button>
+          </p>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- Discreet CC-BY / CC0 Asset Attribution Modal -->
+  <aside id="credits-modal" class="info-panel hidden" role="dialog" aria-modal="true" aria-labelledby="credits-modal-title">
+    <div class="info-panel-backdrop" id="credits-modal-backdrop"></div>
+    <div class="info-panel-card credits-modal-card">
+      <button id="credits-modal-close" class="info-panel-close" type="button" aria-label="Close asset credits">✕</button>
+      <div class="info-panel-meta">
+        <span class="info-tag">OPEN LICENSES</span>
+        <span class="info-year">CC-BY 3.0 &amp; CC0</span>
+      </div>
+      <h3 id="credits-modal-title" class="info-panel-title">3D Asset Attribution</h3>
+      <p class="info-panel-maker">Active 3D models, HDRI environments, and PBR textures used across GAMEVERSE.</p>
+      <div id="credits-mount" class="credits-modal-list"></div>
+    </div>
+  </aside>
+
+  <!-- Reusable Interactive 3D Object Curator Info Panel -->
+  <aside id="info-panel" class="info-panel hidden" role="dialog" aria-modal="true" aria-labelledby="info-panel-title">
+    <div class="info-panel-backdrop" id="info-panel-backdrop"></div>
+    <div class="info-panel-card">
+      <button id="info-panel-close" class="info-panel-close" type="button" aria-label="Close inspection panel">✕</button>
+      <div class="info-panel-meta">
+        <span id="info-panel-era" class="info-tag">ERA</span>
+        <span id="info-panel-year" class="info-year">YEAR</span>
+      </div>
+      <h3 id="info-panel-title" class="info-panel-title">Object Name</h3>
+      <p id="info-panel-maker" class="info-panel-maker">Manufacturer</p>
+
+      <div class="info-panel-body">
+        <div class="info-block">
+          <h4>HISTORICAL SIGNIFICANCE</h4>
+          <p id="info-panel-importance"></p>
+        </div>
+        <div class="info-block">
+          <h4>KEY FACTS</h4>
+          <ul id="info-panel-facts" class="info-facts-list"></ul>
+        </div>
+        <div class="info-block">
+          <h4>NOTABLE GAMES</h4>
+          <div id="info-panel-games" class="info-games-chips"></div>
+        </div>
+      </div>
+
+      <div class="info-panel-footer">
+        <button id="info-panel-continue" class="info-continue-btn" type="button">RESUME JOURNEY →</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast Notification for Hidden Easter Egg Discoveries -->
+  <div id="discovery-toast" class="discovery-toast hidden" role="status" aria-live="polite">
+    <div class="toast-badge">SECRET DISCOVERED</div>
+    <div id="discovery-toast-title" class="toast-title"></div>
+    <p id="discovery-toast-fact" class="toast-fact"></p>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

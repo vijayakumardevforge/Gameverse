@@ -1,0 +1,30 @@
+/* =====================================================================
+   FUTURISTIC SPECULATIVE ERA (Ch 07 The Future of Gaming — 2027+)
+   ===================================================================== */
+
+body[data-era='future'] {
+  --era-bg: #040714;
+  --era-surface: rgba(7, 13, 34, 0.78);
+  --era-surface-solid: #070e24;
+  --era-border: #22d3ee;
+  --era-accent: #22d3ee;
+  --era-accent-2: #a855f7;
+  --era-text: #f0f9ff;
+  --era-muted: #bae6fd;
+  --era-font-heading: var(--font-future);
+  --era-font-body: var(--font-body);
+  --era-radius: 16px;
+  --era-shadow: 0 0 42px rgba(34, 211, 238, 0.22), inset 0 0 24px rgba(168, 85, 247, 0.14);
+  --scanline-opacity: 0;
+}
+
+body[data-era='future'] .hud-brand-mark {
+  border-radius: 50%;
+  background: radial-gradient(circle, #22d3ee, #a855f7);
+  box-shadow: 0 0 14px #22d3ee;
+}
+
+body[data-era='future'] .chapter-panel {
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  box-shadow: 0 0 45px rgba(34, 211, 238, 0.16), inset 0 0 28px rgba(168, 85, 247, 0.12);
+}

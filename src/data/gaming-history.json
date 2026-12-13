@@ -1,0 +1,606 @@
+{
+  "project": {
+    "title": "GAMEVERSE",
+    "tagline": "FROM PIXELS TO REALITY.",
+    "subtitle": "An interactive journey through the technological and cultural evolution of video games."
+  },
+  "hero": {
+    "id": "opening",
+    "eraBadge": "INSERT COIN // PRESS START",
+    "title": "GAMEVERSE",
+    "tagline": "FROM PIXELS TO REALITY.",
+    "intro": "Travel from 1950s laboratory oscilloscopes and 8-bit pixel kingdoms to polygonal worlds, global online arenas, and the speculative frontiers of tomorrow.",
+    "ctaLabel": "START JOURNEY",
+    "scrollHint": "SCROLL TO TRAVEL THROUGH TIME"
+  },
+  "chapters": [
+    {
+      "id": "beginning",
+      "number": "01",
+      "eraTag": "CHAPTER 01",
+      "title": "THE BEGINNING",
+      "period": "1950–1969",
+      "yearStart": 1950,
+      "yearEnd": 1969,
+      "theme": "crt-monochrome",
+      "isSpeculative": false,
+      "summary": "Before home consoles or retail arcades existed, physicists and university programmers turned massive research computers and oscilloscope cathode-ray tubes into the first interactive playfields.",
+      "milestones": [
+        {
+          "year": "1952",
+          "title": "OXO (Noughts and Crosses)",
+          "detail": "Created by Alexander S. Douglas on the EDSAC computer at the University of Cambridge, rendering tic-tac-toe on a 35×16 cathode-ray tube display.",
+          "sourceUrl": "https://www.computerhistory.org/"
+        },
+        {
+          "year": "1958",
+          "title": "Tennis for Two",
+          "detail": "Designed by physicist William Higinbotham with Robert V. Dvorak at Brookhaven National Laboratory on a Donner Model 30 analog computer and 5-inch oscilloscope CRT.",
+          "sourceUrl": "https://www.computerhistory.org/"
+        },
+        {
+          "year": "1961–1962",
+          "title": "Spacewar!",
+          "detail": "Conceived by Steve Russell, Martin Graetz, and Wayne Wiitanen and programmed on MIT's DEC PDP-1 minicomputer with Peter Samson and Dan Edwards, introducing gravity, momentum, and custom control boxes.",
+          "sourceUrl": "https://www.computerhistory.org/pdp-1/"
+        }
+      ],
+      "games": ["OXO (1952)", "Tennis for Two (1958)", "Spacewar! (1962)"],
+      "hardware": ["EDSAC Vacuum-Tube Computer", "Donner Model 30 Analog Computer & Oscilloscope", "DEC PDP-1 & Type 30 Vector CRT"],
+      "interestingFact": "Visitors waited in long lines at Brookhaven National Laboratory's 1958 open house just to hold an aluminum control box and rally a glowing dot across a 5-inch oscilloscope screen.",
+      "interactiveObjects": [
+        {
+          "id": "pdp1-crt",
+          "name": "Laboratory CRT & Oscilloscope Display",
+          "year": "1958–1962",
+          "manufacturer": "Brookhaven Lab / DEC PDP-1",
+          "category": "Early Display Hardware",
+          "importance": "Cathode-ray tube vector and radar-style displays allowed early programmers to plot luminous dots and trajectories in real time before raster pixel framebuffers became common.",
+          "facts": [
+            "Tennis for Two rendered a side-view court with a glowing ball bouncing over a central net using analog computer circuitry.",
+            "The DEC PDP-1's Type 30 CRT inspired MIT students to build custom toggle-switch controllers to play Spacewar! without wearing out console switches."
+          ],
+          "relatedGames": ["OXO", "Tennis for Two", "Spacewar!"]
+        },
+        {
+          "id": "analog-console",
+          "name": "Laboratory Analog Computer Rack",
+          "year": "1958",
+          "manufacturer": "Donner Scientific / University Research Labs",
+          "category": "Experimental Computing",
+          "importance": "Early experimental games proved that room-sized scientific machines could respond to human play in milliseconds, sparking the idea of interactive screen media.",
+          "facts": [
+            "Spacewar! was inducted into the World Video Game Hall of Fame by The Strong National Museum of Play.",
+            "Copies of Spacewar! spread across early academic computer labs via punched paper tape."
+          ],
+          "relatedGames": ["Spacewar!", "Tennis for Two"]
+        }
+      ],
+      "quiz": {
+        "question": "Which 1962 game ran on MIT's DEC PDP-1 minicomputer and featured two spacecraft orbiting a central star?",
+        "options": ["Pong", "Spacewar!", "OXO", "Computer Space"],
+        "correctIndex": 1,
+        "explanation": "Spacewar! was conceived in 1961 and written in 1962 by Steve Russell and fellow MIT programmers on the DEC PDP-1's Type 30 CRT display."
+      },
+      "easterEgg": {
+        "id": "egg-gravity-star",
+        "title": "Hidden Lab Signal: The Needle & The Wedge",
+        "fact": "In Spacewar!, the two opposing ships were nicknamed 'the needle' and 'the wedge'—and players could even flip a hyperspace switch as a risky emergency escape!"
+      }
+    },
+    {
+      "id": "arcade",
+      "number": "02",
+      "eraTag": "CHAPTER 02",
+      "title": "THE ARCADE REVOLUTION",
+      "period": "1970–1979",
+      "yearStart": 1970,
+      "yearEnd": 1979,
+      "theme": "retro-arcade",
+      "isSpeculative": false,
+      "summary": "Coin-operated cabinets brought video games out of research labs and into bowling alleys, diners, and glowing arcades, while interchangeable cartridges launched home gaming.",
+      "milestones": [
+        {
+          "year": "1972",
+          "title": "Pong",
+          "detail": "Engineered by Allan Alcorn for Atari (founded by Nolan Bushnell and Ted Dabney) in November 1972; its accessible table-tennis mechanics sparked the commercial arcade boom.",
+          "sourceUrl": "https://www.museumofplay.org/games/pong/"
+        },
+        {
+          "year": "1977",
+          "title": "Atari 2600 (Atari VCS)",
+          "detail": "Released in September 1977, popularizing interchangeable ROM cartridges so a single living-room console could play an expanding library of games.",
+          "sourceUrl": "https://www.computerhistory.org/"
+        },
+        {
+          "year": "1978",
+          "title": "Space Invaders",
+          "detail": "Designed by Tomohiro Nishikado at Taito; pioneered escalating tempo, destructible shields, and persistent high scores that kept players dropping quarters.",
+          "sourceUrl": "https://www.museumofplay.org/games/space-invaders/"
+        }
+      ],
+      "games": ["Pong (1972)", "Breakout (1976)", "Space Invaders (1978)", "Asteroids (1979)"],
+      "hardware": ["Atari Pong Arcade Cabinet", "Home Pong (1975)", "Atari 2600 / VCS (1977)"],
+      "interestingFact": "Space Invaders' iconic speed-up as fewer aliens remained was originally a hardware performance side effect—the microprocessor had fewer sprites to draw per frame—which Tomohiro Nishikado kept as brilliant dynamic difficulty.",
+      "interactiveObjects": [
+        {
+          "id": "arcade-cabinet",
+          "name": "Coin-Op Arcade Cabinet",
+          "year": "1972–1978",
+          "manufacturer": "Atari / Taito / Midway",
+          "category": "Arcade Hardware",
+          "importance": "Dedicated coin-operated wooden cabinets transformed video games into a public social spectacle powered by glowing CRT monitors and illuminated marquees.",
+          "facts": [
+            "Pong was inducted into the inaugural World Video Game Hall of Fame class in 2015.",
+            "Space Invaders was inducted into the World Video Game Hall of Fame in 2016."
+          ],
+          "relatedGames": ["Pong", "Space Invaders", "Asteroids"]
+        },
+        {
+          "id": "retro-crt-tv",
+          "name": "1970s Living Room CRT Television",
+          "year": "1975–1977",
+          "manufacturer": "Home Console RF Era",
+          "category": "Home Display",
+          "importance": "Early home systems like Home Pong (1975) and the Atari 2600 (1977) connected directly to family television antennas via RF switchboxes, turning TVs into interactive playgrounds.",
+          "facts": [
+            "The Atari 2600 used a MOS 6507 processor at 1.19 MHz with just 128 bytes of RAM.",
+            "Programmers had to 'race the beam'—drawing graphics line by line as the CRT electron gun swept the screen."
+          ],
+          "relatedGames": ["Home Pong", "Combat", "Adventure"]
+        }
+      ],
+      "quiz": {
+        "question": "Which 1978 arcade hit popularized persistent high-score tables and escalating enemy speed?",
+        "options": ["Pac-Man", "Space Invaders", "Donkey Kong", "Tetris"],
+        "correctIndex": 1,
+        "explanation": "Tomohiro Nishikado's Space Invaders (1978) introduced escalating enemy tempo and popularized chasing the high score."
+      },
+      "easterEgg": {
+        "id": "egg-quarter-slot",
+        "title": "Hidden Coin Slot: The First Pong Bug",
+        "fact": "When Atari tested its first Pong prototype at Andy Capp's Tavern in Sunnyvale, California in 1972, the machine reportedly stopped working—only because its coin box had overflowed with quarters!"
+      }
+    },
+    {
+      "id": "pixel-era",
+      "number": "03",
+      "eraTag": "CHAPTER 03",
+      "title": "THE GOLDEN AGE OF PIXELS",
+      "period": "1980–1989",
+      "yearStart": 1980,
+      "yearEnd": 1989,
+      "theme": "golden-pixels",
+      "isSpeculative": false,
+      "summary": "Expressive pixel characters, precision platforming, puzzle elegance, and the 8-bit home console boom defined a universal visual language still celebrated in museums today.",
+      "milestones": [
+        {
+          "year": "1980",
+          "title": "Pac-Man",
+          "detail": "Designed by Toru Iwatani at Namco; introduced recognizable mascot character design and approachable maze action, later joining MoMA's initial permanent video game collection.",
+          "sourceUrl": "https://www.moma.org/explore/inside_out/2012/11/29/video-games-14-in-the-collection-for-starters/"
+        },
+        {
+          "year": "1981",
+          "title": "Donkey Kong",
+          "detail": "Created by Shigeru Miyamoto at Nintendo, pioneering multi-stage arcade storytelling and introducing the character who would become Mario.",
+          "sourceUrl": "https://www.nintendo.com/"
+        },
+        {
+          "year": "1983–1985",
+          "title": "Famicom / NES & Super Mario Bros.",
+          "detail": "Nintendo launched the Famicom in Japan (July 1983) and the NES in North America (October 1985) alongside Super Mario Bros. (September 13, 1985, Shigeru Miyamoto & Takashi Tezuka), revitalizing the home industry.",
+          "sourceUrl": "https://www.museumofplay.org/games/super-mario-bros/"
+        },
+        {
+          "year": "1984",
+          "title": "Tetris",
+          "detail": "Created by Alexey Pajitnov (with Dmitry Pavlovsky and Vadim Gerasimov) on the Elektronika 60 in June 1984; became a global cultural icon across home computers and handhelds.",
+          "sourceUrl": "https://www.museumofplay.org/games/tetris/"
+        }
+      ],
+      "games": ["Pac-Man (1980)", "Donkey Kong (1981)", "Tetris (1984)", "Super Mario Bros. (1985)"],
+      "hardware": ["Nintendo Famicom (1983) / NES (1985)", "8-Bit D-Pad Gamepad", "Portable Chiptune Boombox & Cartridge Media"],
+      "interestingFact": "In November 2012, the Museum of Modern Art (MoMA) acquired both Pac-Man (1980) and Tetris (1984) into its permanent Architecture and Design collection for excellence in interaction design.",
+      "interactiveObjects": [
+        {
+          "id": "eightbit-gamepad",
+          "name": "8-Bit D-Pad Game Controller",
+          "year": "1983–1985",
+          "manufacturer": "Nintendo / 8-Bit Home Era",
+          "category": "Input Revolution",
+          "importance": "Replacing bulky single-button joysticks with a cross-shaped directional pad and thumb action buttons created the tactile blueprint for nearly every modern controller.",
+          "facts": [
+            "Gunpei Yokoi's cross D-pad design evolved from handheld Game & Watch units onto the Famicom/NES controller.",
+            "Super Mario Bros. was inducted into the inaugural World Video Game Hall of Fame in 2015."
+          ],
+          "relatedGames": ["Super Mario Bros.", "The Legend of Zelda", "Metroid"]
+        },
+        {
+          "id": "chiptune-boombox",
+          "name": "8-Bit Chiptune Audio Hardware",
+          "year": "1980s",
+          "manufacturer": "Programmable Sound Generators",
+          "category": "Audio & Culture",
+          "importance": "Composers turned tight hardware limits—just a few pulse, triangle, and noise channels—into unforgettable melodies that defined an entire musical aesthetic.",
+          "facts": [
+            "The NES Audio Processing Unit offered two pulse waves, one triangle wave, one noise channel, and a delta modulation channel.",
+            "Iconic 8-bit themes proved melody and rhythm mattered more than studio recordings."
+          ],
+          "relatedGames": ["Super Mario Bros.", "Tetris", "Mega Man 2"]
+        }
+      ],
+      "quiz": {
+        "question": "In what year did Alexey Pajitnov originally create Tetris in Moscow before its worldwide handheld boom?",
+        "options": ["1980", "1984", "1987", "1989"],
+        "correctIndex": 1,
+        "explanation": "Alexey Pajitnov created the first version of Tetris in June 1984 on an Elektronika 60 terminal."
+      },
+      "easterEgg": {
+        "id": "egg-moma-cube",
+        "title": "Hidden Archive Card: MoMA Interaction Design",
+        "fact": "MoMA curator Paola Antonelli judged video game acquisitions across four criteria: behavior, aesthetics, space, and time—recognizing pixel code as a landmark of 20th-century design."
+      }
+    },
+    {
+      "id": "3d-revolution",
+      "number": "04",
+      "eraTag": "CHAPTER 04",
+      "title": "THE 3D REVOLUTION",
+      "period": "1990–1999",
+      "yearStart": 1990,
+      "yearEnd": 1999,
+      "theme": "polygonal-3d",
+      "isSpeculative": false,
+      "summary": "Flat 2D pixel grids shatter into vertices, Z-buffers, and polygonal worlds as CD-ROM storage, dedicated 3D processors, and analog thumbsticks open the third dimension.",
+      "milestones": [
+        {
+          "year": "1994",
+          "title": "Sega Saturn & Sony PlayStation",
+          "detail": "Sega Saturn (November 1994 Japan / September 1995 NA) and Sony PlayStation (December 1994 Japan / September 1995 NA) ushered in 32-bit CD-ROM gaming with real-time 3D polygons.",
+          "sourceUrl": "https://www.playstation.com/"
+        },
+        {
+          "year": "1996",
+          "title": "Nintendo 64 & 3D Camera Freedom",
+          "detail": "Launched in June 1996 (Japan) and September 1996 (North America), combining 64-bit hardware with an analog thumbstick that set the template for 3D character movement.",
+          "sourceUrl": "https://www.nintendo.com/"
+        },
+        {
+          "year": "1993–1999",
+          "title": "PC 3D Acceleration & Real-Time Polygons",
+          "detail": "From ray-cast corridors in Doom (1993) to fully polygonal Quake (1996) and dedicated 3D GPU cards, real-time 3D rendering became the new standard across consoles and PCs.",
+          "sourceUrl": "https://www.computerhistory.org/"
+        }
+      ],
+      "games": ["Virtua Fighter (1993)", "Super Mario 64 (1996)", "Quake (1996)", "Final Fantasy VII (1997)"],
+      "hardware": ["Sony PlayStation (1994)", "Sega Saturn (1994)", "Nintendo 64 (1996)", "CD-ROM Optical Drives & Early 3D GPUs"],
+      "interestingFact": "Moving from 16-bit ROM cartridges to ~650 MB CD-ROM discs let developers pack full orchestral audio, cinematic cutscenes, and sprawling 3D textures onto a single plastic disc.",
+      "interactiveObjects": [
+        {
+          "id": "cd-era-console",
+          "name": "Fifth-Generation 3D Console",
+          "year": "1994–1996",
+          "manufacturer": "Sony / Sega / Nintendo",
+          "category": "32/64-Bit 3D Hardware",
+          "importance": "Dedicated geometry engines transformed sprites into shaded triangles, Z-buffered depth, and 360-degree navigable cameras.",
+          "facts": [
+            "The Sony PlayStation shipped over 100 million units worldwide, powered by CD-ROM media.",
+            "The Nintendo 64 introduced rumble feedback packs and standardized analog 3D movement."
+          ],
+          "relatedGames": ["Super Mario 64", "Tomb Raider", "Gran Turismo", "Crash Bandicoot"]
+        },
+        {
+          "id": "polygon-prism",
+          "name": "Low-Poly Transformation Artifact",
+          "year": "1990s",
+          "manufacturer": "Real-Time Vertex Pipeline",
+          "category": "Graphics Architecture",
+          "importance": "Every modern 3D character and world descends from these early faceted meshes—built from hundreds rather than millions of triangles.",
+          "facts": [
+            "Gouraud shading and affine texture mapping gave 1990s 3D its unmistakable crisp, faceted look.",
+            "Analog thumbsticks solved how to steer smoothly across 360 degrees instead of 8 digital directions."
+          ],
+          "relatedGames": ["Quake", "Virtua Racing", "Metal Gear Solid"]
+        }
+      ],
+      "quiz": {
+        "question": "Which 1990s storage format allowed the PlayStation and Sega Saturn to store hundreds of megabytes of 3D textures, music, and video?",
+        "options": ["Floppy Disk", "CD-ROM", "Punch Card", "Cassette Tape"],
+        "correctIndex": 1,
+        "explanation": "CD-ROM optical discs held roughly 650 MB of data, vastly expanding capacity over early cartridge formats."
+      },
+      "easterEgg": {
+        "id": "egg-vertex-core",
+        "title": "Hidden Geometry Core: 3D Coordinate Birth",
+        "fact": "Adding the Z-axis didn't just change graphics—designers suddenly had to invent camera collision, depth fog, and targeting lock-ons from scratch!"
+      }
+    },
+    {
+      "id": "online-era",
+      "number": "05",
+      "eraTag": "CHAPTER 05",
+      "title": "THE ONLINE REVOLUTION",
+      "period": "2000–2009",
+      "yearStart": 2000,
+      "yearEnd": 2009,
+      "theme": "broadband-network",
+      "isSpeculative": false,
+      "summary": "Broadband internet, DVD-capacity consoles, unified online services, and massive multiplayer worlds connected millions of bedrooms into persistent global communities.",
+      "milestones": [
+        {
+          "year": "2000",
+          "title": "PlayStation 2",
+          "detail": "Released March 2000 (Japan) and October 2000 (North America) with built-in DVD playback, becoming the best-selling home console in history.",
+          "sourceUrl": "https://www.playstation.com/"
+        },
+        {
+          "year": "2001–2002",
+          "title": "Original Xbox & Xbox Live",
+          "detail": "Microsoft launched Xbox in November 2001 with an internal hard drive and Ethernet port, followed by Xbox Live on November 15, 2002—standardizing broadband console matchmaking and voice chat.",
+          "sourceUrl": "https://www.xbox.com/"
+        },
+        {
+          "year": "2003–2009",
+          "title": "Steam, MMORPGs & HD Online Consoles",
+          "detail": "Broadband fueled persistent online worlds like World of Warcraft (2004), digital PC distribution via Steam (2003), and HD online ecosystems on Xbox 360 (2005) and PlayStation 3 (2006).",
+          "sourceUrl": "https://www.museumofplay.org/"
+        }
+      ],
+      "games": ["Halo 2 (2004)", "World of Warcraft (2004)", "Counter-Strike", "Guitar Hero (2005)"],
+      "hardware": ["PlayStation 2 (2000)", "Xbox (2001)", "Xbox 360 (2005)", "Broadband PC Gaming Rigs"],
+      "interestingFact": "Xbox Live required broadband internet at launch in 2002—a bold gamble when many households still used dial-up—which helped push high-speed console multiplayer into the mainstream.",
+      "interactiveObjects": [
+        {
+          "id": "pc-workstation",
+          "name": "2000s Gaming PC & Broadband Terminal",
+          "year": "2000–2009",
+          "manufacturer": "PC Hardware / Broadband Era",
+          "category": "Connected Computing",
+          "importance": "High-speed Ethernet, programmable pixel shaders, and digital game libraries transformed bedrooms into hubs for global clans, mods, and guilds.",
+          "facts": [
+            "World of Warcraft grew to over 10 million subscribers during the late 2000s.",
+            "LAN parties gradually gave way to nationwide low-latency broadband servers."
+          ],
+          "relatedGames": ["World of Warcraft", "Half-Life 2", "Counter-Strike"]
+        },
+        {
+          "id": "network-node",
+          "name": "Global Matchmaking Server Node",
+          "year": "2002–2005",
+          "manufacturer": "Xbox Live / PlayStation Network / PC Servers",
+          "category": "Online Infrastructure",
+          "importance": "Unified friend lists, voice chat, patches, and digital marketplaces permanently changed games from boxed products into evolving live worlds.",
+          "facts": [
+            "Xbox Live launched on November 15, 2002, exactly one year after the original Xbox.",
+            "The Xbox 360 (November 2005) introduced console achievements and high-definition widescreen output."
+          ],
+          "relatedGames": ["Halo 2", "Halo 3", "Call of Duty 4: Modern Warfare"]
+        }
+      ],
+      "quiz": {
+        "question": "Which service launched on November 15, 2002 to pioneer unified broadband console matchmaking and voice chat?",
+        "options": ["PlayStation Network", "Xbox Live", "Nintendo Wi-Fi Connection", "SegaNet"],
+        "correctIndex": 1,
+        "explanation": "Microsoft launched Xbox Live on November 15, 2002, built specifically around broadband Ethernet connections."
+      },
+      "easterEgg": {
+        "id": "egg-lan-ping",
+        "title": "Hidden Packet: The Zero-Ping LAN Era",
+        "fact": "Before global fiber matchmaking, players hauled heavy CRT monitors to basements and gymnasiums for weekend LAN parties just to play with single-digit millisecond ping!"
+      }
+    },
+    {
+      "id": "modern-era",
+      "number": "06",
+      "eraTag": "CHAPTER 06",
+      "title": "THE MODERN GAMING ERA",
+      "period": "2010–2026",
+      "yearStart": 2010,
+      "yearEnd": 2026,
+      "theme": "modern-cinematic",
+      "isSpeculative": false,
+      "summary": "Physically based materials, real-time ray tracing, instant SSD worlds, hybrid handhelds, mobile ubiquity, stadium esports, cloud streaming, and VR define modern interactive cinema.",
+      "milestones": [
+        {
+          "year": "2013",
+          "title": "PlayStation 4 & Xbox One",
+          "detail": "Launched in November 2013 with unified x86 architectures, integrated livestreaming/capture, and vast physically rendered open worlds.",
+          "sourceUrl": "https://www.playstation.com/"
+        },
+        {
+          "year": "2017",
+          "title": "Nintendo Switch & Mobile Expansion",
+          "detail": "Released March 3, 2017, seamlessly uniting TV console and handheld play alongside the global rise of mobile gaming and cross-platform play.",
+          "sourceUrl": "https://www.nintendo.com/"
+        },
+        {
+          "year": "2020–2026",
+          "title": "PS5, Xbox Series X|S, VR, Cloud & Unreal Engine 5",
+          "detail": "PlayStation 5 and Xbox Series X|S (November 2020) introduced ultra-fast NVMe SSDs and hardware ray tracing, while PS VR / PS VR2, standalone VR headsets, cloud streaming, and Unreal Engine 5 pushed virtual worlds toward cinema.",
+          "sourceUrl": "https://www.xbox.com/"
+        }
+      ],
+      "games": ["Minecraft (2011)", "The Legend of Zelda: Breath of the Wild (2017)", "Fortnite (2017)", "Baldur's Gate 3 (2023)"],
+      "hardware": ["PlayStation 4 & PlayStation 5", "Xbox One & Xbox Series X|S", "Nintendo Switch", "Consumer VR Headsets (PS VR2 / Standalone)"],
+      "interestingFact": "PlayStation VR2 (2023) paired 4K HDR OLED displays with eye tracking and headset haptics—demonstrating how fast virtual reality progressed since Ivan Sutherland's 1968 lab prototype.",
+      "interactiveObjects": [
+        {
+          "id": "modern-vr-headset",
+          "name": "Modern Consumer VR Headset",
+          "year": "2016–2026",
+          "manufacturer": "PlayStation VR2 / Standalone XR Hardware",
+          "category": "Immersive Display",
+          "importance": "High-refresh stereoscopic OLED/LCD panels, inside-out spatial tracking, and haptic controllers put players directly inside 3D worlds.",
+          "facts": [
+            "Modern VR headsets track six degrees of freedom (6DoF) in real time without external ceiling rigs.",
+            "Foveated rendering uses eye tracking to focus GPU shading power wherever the player looks."
+          ],
+          "relatedGames": ["Half-Life: Alyx", "Beat Saber", "Horizon Call of the Mountain"]
+        },
+        {
+          "id": "modern-console-tower",
+          "name": "Ninth-Generation Ray-Traced Hardware",
+          "year": "2020–2026",
+          "manufacturer": "Sony PS5 / Microsoft Xbox Series X|S / Modern PC GPUs",
+          "category": "Modern Compute & Graphics",
+          "importance": "Custom NVMe SSD streaming and hardware ray tracing allow millions of polygons, realistic reflections, and instant world loading.",
+          "facts": [
+            "Xbox Series X|S launched on November 10, 2020; PlayStation 5 launched on November 12/19, 2020.",
+            "Esports tournaments now fill global arenas with millions watching concurrent livestreams."
+          ],
+          "relatedGames": ["Cyberpunk 2077", "Elden Ring", "Astro Bot"]
+        }
+      ],
+      "quiz": {
+        "question": "Which 2017 console pioneered seamless switching between docked television play and portable handheld play?",
+        "options": ["PlayStation Vita", "Nintendo Switch", "Steam Deck", "Xbox One S"],
+        "correctIndex": 1,
+        "explanation": "Nintendo launched the hybrid Nintendo Switch on March 3, 2017."
+      },
+      "easterEgg": {
+        "id": "egg-ray-bounce",
+        "title": "Hidden Shader Note: From 128 Bytes to Billions of Rays",
+        "fact": "An Atari 2600 had 128 bytes of RAM. A modern GPU renders billions of shaded triangles and real-time light bounces 60 to 120 times every single second."
+      }
+    },
+    {
+      "id": "future",
+      "number": "07",
+      "eraTag": "CHAPTER 07 // SPECULATIVE HORIZON",
+      "title": "THE FUTURE OF GAMING",
+      "period": "2027 AND BEYOND",
+      "yearStart": 2027,
+      "yearEnd": 2040,
+      "theme": "futuristic-holo",
+      "isSpeculative": true,
+      "speculativeDisclaimer": "SPECULATIVE POSSIBILITIES: This chapter explores plausible emerging research directions rather than confirmed commercial announcements or historical facts.",
+      "summary": "Looking beyond 2026: researchers and creators imagine worlds shaped by responsive AI companions, lightweight mixed reality optics, adaptive environments, and natural human interfaces.",
+      "milestones": [
+        {
+          "year": "Possibility 01",
+          "title": "AI-Driven Dynamic Characters",
+          "detail": "Possible emergence of non-player characters with persistent contextual memory, unscripted voice dialogue, and genuine behavioral adaptation.",
+          "sourceUrl": "https://www.computerhistory.org/"
+        },
+        {
+          "year": "Possibility 02",
+          "title": "Lightweight Mixed & Virtual Reality",
+          "detail": "Potential evolution toward glasses-sized spatial displays blending physical rooms and holographic game geometry with retina-grade clarity.",
+          "sourceUrl": "https://www.si.edu/"
+        },
+        {
+          "year": "Possibility 03",
+          "title": "Adaptive Real-Time Worlds & Multimodal Input",
+          "detail": "Possible game worlds whose architecture, pacing, acoustics, and physics adapt live to player curiosity, gaze, voice, and collaborative play.",
+          "sourceUrl": "https://www.moma.org/"
+        }
+      ],
+      "games": ["Possible: Generative Co-Op Sandboxes", "Possible: Persistent Spatial Worlds", "Possible: Adaptive AI Narratives"],
+      "hardware": ["Possible: Featherweight Mixed-Reality Optics", "Possible: Real-Time Neural Rendering Units", "Possible: Natural Gaze, Gesture & Haptic Interfaces"],
+      "interestingFact": "Notice: Every item in Chapter 07 represents a plausible technical possibility rather than guaranteed timeline fact—because gaming's next breakthrough often arrives from an unexpected indie experiment.",
+      "interactiveObjects": [
+        {
+          "id": "holo-ai-core",
+          "name": "Speculative Adaptive World Core",
+          "year": "2027+ (Possibility)",
+          "manufacturer": "Speculative Future Concept",
+          "category": "Possible Future Architecture",
+          "importance": "Illustrates how future engines may combine real-time path tracing, physics simulation, and AI world-state memory into responsive living environments.",
+          "facts": [
+            "Clearly marked as a speculative possibility, not an announced product.",
+            "Could allow small creative teams to craft reactive worlds with unprecedented depth."
+          ],
+          "relatedGames": ["Speculative AI Sandboxes", "Adaptive Narrative Worlds"]
+        },
+        {
+          "id": "spatial-visor",
+          "name": "Speculative Spatial Mixed-Reality Concept",
+          "year": "2027+ (Possibility)",
+          "manufacturer": "Speculative Future Concept",
+          "category": "Possible Interface",
+          "importance": "Explores how screens may dissolve entirely into spatial light-field overlays, natural gesture tracking, and subtle full-body haptics.",
+          "facts": [
+            "Builds on decades of optical research tracing back to 1960s head-mounted displays.",
+            "Designed to showcase possible continuity between physical space and digital play."
+          ],
+          "relatedGames": ["Speculative Spatial Experiences"]
+        }
+      ],
+      "quiz": {
+        "question": "Which principle best describes how GAMEVERSE frames Chapter 07 (2027 and Beyond)?",
+        "options": [
+          "Confirmed console release dates",
+          "Plausible speculative possibilities informed by current research",
+          "Historical records from 1950s labs",
+          "Guaranteed commercial launch schedules"
+        ],
+        "correctIndex": 1,
+        "explanation": "Future developments beyond 2026 are framed responsibly as speculative possibilities rather than confirmed historical facts."
+      },
+      "easterEgg": {
+        "id": "egg-pixel-seed",
+        "title": "Hidden Easter Egg: The Eternal Pixel",
+        "fact": "No matter how photorealistic or holographic future worlds become, every single display is still built from the humble pixel—just billions of them working in harmony."
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "graphics",
+      "label": "Graphics & Resolution",
+      "thenImage": "./assets/comparisons/graphics-then.jpg",
+      "nowImage": "./assets/comparisons/graphics-now.jpg",
+      "thenTitle": "1977–1985 // 8-Bit Pixels",
+      "thenYear": "160×192 to 256×240",
+      "thenDesc": "Hand-crafted 8×8 pixel tiles, 2 to 4 colors per sprite, zero hardware lighting, drawn line-by-line on curved CRT glass.",
+      "thenSpecs": ["Resolution: ~256×240 px", "Palette: 54 colors max (25 simultaneous)", "Memory: 2 KB RAM"],
+      "nowTitle": "2020–2026 // Real-Time 4K PBR",
+      "nowYear": "3840×2160 Ray-Traced",
+      "nowDesc": "Millions of micro-polygons per frame, physically based roughness/metalness materials, volumetric atmosphere, and real-time ray-traced light.",
+      "nowSpecs": ["Resolution: Up to 4K (3840×2160)", "Lighting: Real-time Ray Tracing & GI", "Memory: 16 GB+ GDDR6 / Unified"]
+    },
+    {
+      "id": "controllers",
+      "label": "Controllers & Input",
+      "thenImage": "./assets/comparisons/controllers-then.jpg",
+      "nowImage": "./assets/comparisons/controllers-now.jpg",
+      "thenTitle": "1977 // Single Stick & 1 Button",
+      "thenYear": "Digital 8-Way Switch",
+      "thenDesc": "One black plastic joystick and a single red action button—simple, rugged, and pure mechanical contact switches.",
+      "thenSpecs": ["Inputs: 4 directional switches + 1 button", "Feedback: None", "Connection: 9-pin wired cable"],
+      "nowTitle": "2020s // Adaptive Haptic Precision",
+      "nowYear": "Dual Analog & Motion",
+      "nowDesc": "Dual high-precision analog sticks, adaptive trigger resistance, voice-coil haptics, gyroscopes, and low-latency wireless radios.",
+      "nowSpecs": ["Inputs: Dual sticks, triggers, bumpers, gyro", "Feedback: Dual-actuator adaptive haptics", "Connection: Ultra-low-latency wireless"]
+    },
+    {
+      "id": "hardware",
+      "label": "Storage & Hardware",
+      "thenImage": "./assets/comparisons/hardware-then.jpg",
+      "nowImage": "./assets/comparisons/hardware-now.jpg",
+      "thenTitle": "1985 // 40 KB Cartridge",
+      "thenYear": "1.79 MHz 8-Bit CPU",
+      "thenDesc": "Super Mario Bros. fit inside just 40 kilobytes of cartridge memory—smaller than a single modern thumbnail image.",
+      "thenSpecs": ["CPU: 1.79 MHz 8-bit 6502", "Storage: 40 KB Cartridge ROM", "Load Time: Instant pin contact"],
+      "nowTitle": "2020s // Ultra-Fast NVMe SSD",
+      "nowYear": "Multi-GHz Multi-Core",
+      "nowDesc": "8-core Zen-class CPUs, teraflop-scale ray-tracing GPUs, and multi-gigabyte/second NVMe SSDs streaming open worlds seamlessly.",
+      "nowSpecs": ["CPU/GPU: 8-core + 10+ TFLOPS RDNA", "Storage: 1 TB+ NVMe SSD (5+ GB/s)", "Game Size: 50–150 GB+"]
+    },
+    {
+      "id": "worlds",
+      "label": "2D Planes vs. 3D Worlds",
+      "thenImage": "./assets/comparisons/worlds-then.jpg",
+      "nowImage": "./assets/comparisons/worlds-now.jpg",
+      "thenTitle": "1980s // Flat Tile Grids",
+      "thenYear": "2D Scroll Planes",
+      "thenDesc": "Worlds moved left-to-right or top-down across repeating tile maps with clever parallax illusion for depth.",
+      "thenSpecs": ["Axes: X & Y screen space", "Camera: Fixed or side-scroll", "Audio: 4–5 synthesized channels"],
+      "nowTitle": "2020s // Living 3D Ecosystems",
+      "nowYear": "Dynamic 3D + Spatial VR",
+      "nowDesc": "Seamless 360-degree worlds with dynamic weather, cloth/fluid physics, spatial binaural audio, and optional 6DoF VR immersion.",
+      "nowSpecs": ["Axes: Full 3D + real-time physics", "Camera: Free orbit / 1st-person / VR", "Audio: 3D spatialized soundfields"]
+    }
+  ]
+}
