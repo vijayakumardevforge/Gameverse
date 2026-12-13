@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { cacheBaseMaterials, setGroupOpacity } from '../scenes/scene-helpers.js';
 import { TransitionFX } from '../scenes/transition-fx.js';
 import { createBeginningScene } from '../scenes/beginning-scene.js';
@@ -169,6 +173,8 @@ export class SceneManager {
 
     this.webglSupported = true;
     this.renderer = null;
+    this.composer = null;
+    this.bloomPass = null;
     this.scene = new THREE.Scene();
     this.fogColor = new THREE.Color(0x050814);
     this.targetFogColor = new THREE.Color(0x050814);
@@ -206,6 +212,7 @@ export class SceneManager {
       this._initGlobalLightingRig();
       this._initDepthTunnel();
       this.transitionFX = new TransitionFX(this.scene);
+      this._initComposer();
       this._prewarmTransitionFX();
       this._initGlobalHDRI();
       this._bindEvents();
@@ -264,6 +271,43 @@ export class SceneManager {
     this.scene.add(this.hemiLight, this.keyLight, this.fillLightA, this.fillLightB);
   }
 
+  _initComposer() {
+    const preset = this.perf.getPreset();
+    const w = window.innerWidth;
+    const h = Math.max(1, window.innerHeight);
+    const dpr = this.perf.getPixelRatio();
+
+    // WebGL2 multisampled HalfFloat target preserves crisp MSAA edges alongside HDR Bloom
+    const rt = new THREE.WebGLRenderTarget(Math.round(w * dpr), Math.round(h * dpr), {
+      type: THREE.HalfFloatType,
+      samples: preset.antialias ? 4 : 0
+    });
+
+    this.composer = new EffectComposer(this.renderer, rt);
+    this.composer.setPixelRatio(dpr);
+    this.composer.setSize(w, h);
+
+    const renderPass = new RenderPass(this.scene, this.camera);
+    renderPass.clearAlpha = 0;
+    this.composer.addPass(renderPass);
+
+    // Half-res bloom target keeps blur smooth & velvet while reducing GPU blur cost by 75%
+    const bloomW = Math.max(2, Math.floor(w * 0.5));
+    const bloomH = Math.max(2, Math.floor(h * 0.5));
+    this.bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(bloomW, bloomH),
+      preset.id === 'high' ? 0.44 : 0.34,
+      preset.id === 'high' ? 0.6 : 0.52,
+      preset.id === 'high' ? 0.8 : 0.84
+    );
+    this.bloomPass.enabled = preset.id !== 'performance';
+    this.composer.addPass(this.bloomPass);
+    this.bloomPass.setSize(bloomW, bloomH);
+
+    const outputPass = new OutputPass();
+    this.composer.addPass(outputPass);
+  }
+
   _prewarmTransitionFX() {
     if (!this.renderer || !this.transitionFX || !this._warmupTarget) return;
     const fx = this.transitionFX;
@@ -276,6 +320,11 @@ export class SceneManager {
     this.renderer.setRenderTarget(this._warmupTarget);
     this.renderer.render(this.scene, this.camera);
     this.renderer.setRenderTarget(null);
+    if (this.composer && this.perf.getPreset().id !== 'performance') {
+      // Pre-compile UnrealBloomPass + OutputPass shaders silently during boot
+      this.composer.render();
+      this.renderer.clear();
+    }
     fx.group.visible = prev;
   }
 
@@ -414,6 +463,13 @@ export class SceneManager {
     const dpr = this.perf.getPixelRatio();
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
+    if (this.composer) {
+      this.composer.setPixelRatio(dpr);
+      this.composer.setSize(w, h);
+    }
+    if (this.bloomPass) {
+      this.bloomPass.setSize(Math.max(2, Math.floor(w * 0.5)), Math.max(2, Math.floor(h * 0.5)));
+    }
     this._applyResponsiveStageOffset();
   }
 
@@ -432,7 +488,20 @@ export class SceneManager {
     if (!this.webglSupported || !this.renderer) return;
     const preset = this.perf.getPreset();
     const dpr = this.perf.getPixelRatio();
+    const w = window.innerWidth;
+    const h = Math.max(1, window.innerHeight);
     this.renderer.setPixelRatio(dpr);
+    if (this.composer) {
+      this.composer.setPixelRatio(dpr);
+      this.composer.setSize(w, h);
+    }
+    if (this.bloomPass) {
+      this.bloomPass.enabled = preset.id !== 'performance';
+      this.bloomPass.strength = preset.id === 'high' ? 0.44 : 0.34;
+      this.bloomPass.radius = preset.id === 'high' ? 0.6 : 0.52;
+      this.bloomPass.threshold = preset.id === 'high' ? 0.8 : 0.84;
+      this.bloomPass.setSize(Math.max(2, Math.floor(w * 0.5)), Math.max(2, Math.floor(h * 0.5)));
+    }
     if (preset.hdr && !this.globalEnvMap) {
       this._initGlobalHDRI();
     } else if (!preset.hdr) {
@@ -875,6 +944,11 @@ export class SceneManager {
     );
     this.camera.lookAt(this.cameraTarget);
 
-    this.renderer.render(this.scene, this.camera);
+    const preset = this.perf.getPreset();
+    if (this.composer && preset.id !== 'performance') {
+      this.composer.render();
+    } else {
+      this.renderer.render(this.scene, this.camera);
+    }
   }
 }
