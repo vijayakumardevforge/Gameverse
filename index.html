@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 </head>
-<body data-era="opening" data-quality="balanced">
+<body data-era="opening" data-quality="high">
   <!-- Pixel Loading Experience (non-blocking for background chapters) -->
   <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
     <div class="loading-pixel-frame">
@@ -80,7 +80,7 @@
       <div class="hud-settings-wrap">
         <button id="quality-menu-btn" class="hud-btn" type="button" aria-expanded="false" aria-controls="quality-popover" title="Graphics Quality & Accessibility">
           <span class="hud-icon" data-icon="sliders"></span>
-          <span class="hud-btn-label" id="quality-label">BALANCED</span>
+          <span class="hud-btn-label" id="quality-label">HIGH</span>
         </button>
 
         <div id="quality-popover" class="quality-popover hidden" role="dialog" aria-label="Performance and Accessibility Settings">
@@ -90,12 +90,12 @@
               <strong>Performance</strong>
               <small>720p DPR cap, low particles, no shadows</small>
             </button>
-            <button type="button" class="quality-opt is-active" data-quality-mode="balanced">
-              <strong>Balanced (Default)</strong>
+            <button type="button" class="quality-opt" data-quality-mode="balanced">
+              <strong>Balanced</strong>
               <small>Adaptive DPR, mid particles, crisp PBR</small>
             </button>
-            <button type="button" class="quality-opt" data-quality-mode="high">
-              <strong>High Quality</strong>
+            <button type="button" class="quality-opt is-active" data-quality-mode="high">
+              <strong>High Quality (Default)</strong>
               <small>Full DPR, HDR reflections, rich particles</small>
             </button>
           </div>

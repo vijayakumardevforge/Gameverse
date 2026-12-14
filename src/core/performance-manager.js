@@ -31,7 +31,7 @@ const PRESETS = {
 export class PerformanceManager {
   constructor() {
     this.isMobile = window.innerWidth <= 900 || 'ontouchstart' in window;
-    this.mode = this.isMobile ? 'performance' : 'balanced';
+    this.mode = this.isMobile ? 'performance' : 'high';
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.isTabHidden = document.visibilityState === 'hidden';
 
@@ -57,7 +57,7 @@ export class PerformanceManager {
   }
 
   getPreset() {
-    return PRESETS[this.mode] || PRESETS.balanced;
+    return PRESETS[this.mode] || PRESETS.high;
   }
 
   getPixelRatio() {
