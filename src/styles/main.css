@@ -128,7 +128,7 @@ body {
   align-items: center;
   justify-content: center;
   background: #090822;
-  transition: opacity 0.45s ease, visibility 0.45s ease;
+  transition: opacity 0.24s ease, visibility 0.24s ease;
   padding: 20px;
 }
 

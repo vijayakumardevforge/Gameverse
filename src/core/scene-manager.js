@@ -4,7 +4,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { cacheBaseMaterials, setGroupOpacity } from '../scenes/scene-helpers.js';
+import { tagInteractable, cacheBaseMaterials, setGroupOpacity } from '../scenes/scene-helpers.js';
 import { TransitionFX } from '../scenes/transition-fx.js';
 import { createBeginningScene } from '../scenes/beginning-scene.js';
 import { createArcadeScene } from '../scenes/arcade-scene.js';
@@ -542,29 +542,51 @@ export class SceneManager {
   }
 
   /**
-   * Loads Beginning & Arcade right on landing, then paces remaining chapters ONLY during
-   * scroll-idle windows and yields frames between GPU texture uploads so scrolling never stalls.
+   * Immediately loads the active/nearest chapters on boot (no scroll-idle stalls),
+   * then preloads the remaining chapters concurrently in nearest-first waves.
    */
-  warmupAllChapters() {
+  warmupAllChapters(priorityChapterId = null) {
     if (this._warmupStarted || !this.webglSupported) return;
     this._warmupStarted = true;
     const ids = this.chapters.map((c) => c.id);
-    let idx = 0;
+    const startId = priorityChapterId || this.activeChapterId || ids[0];
+    const centerIdx = Math.max(0, ids.indexOf(startId));
 
-    const step = async () => {
-      if (idx >= ids.length) return;
-      const id = ids[idx++];
-      if (idx > 2) {
-        await this._waitUntilScrollCalm();
+    // Order chapters outward from the visitor's current scroll location
+    const ordered = [];
+    const seen = new Set();
+    for (let offset = 0; offset < ids.length; offset++) {
+      for (const candidateIdx of [centerIdx + offset, centerIdx - offset]) {
+        if (candidateIdx >= 0 && candidateIdx < ids.length && !seen.has(ids[candidateIdx])) {
+          seen.add(ids[candidateIdx]);
+          ordered.push(ids[candidateIdx]);
+        }
       }
-      await this.ensureChapterLoaded(id);
-      setTimeout(() => requestAnimationFrame(step), idx <= 2 ? 40 : 140);
-    };
+    }
 
-    setTimeout(step, 120);
+    // Boot wave: immediately fetch & build the visible chapter + immediate next chapter in parallel
+    const immediatePair = ordered.slice(0, 2);
+    const remaining = ordered.slice(2);
+    const bootLoads = immediatePair.map((id) => this.ensureChapterLoaded(id));
+
+    Promise.all(bootLoads).then(() => {
+      // Load remaining chapters in parallel pairs staggered cleanly across frames (never waiting on scroll idle)
+      let idx = 0;
+      const loadWave = () => {
+        if (idx >= remaining.length) return;
+        const batch = remaining.slice(idx, idx + 2);
+        idx += batch.length;
+        Promise.all(batch.map((id) => this.ensureChapterLoaded(id))).then(() => {
+          if (idx < remaining.length) {
+            requestAnimationFrame(() => setTimeout(loadWave, 24));
+          }
+        });
+      };
+      requestAnimationFrame(loadWave);
+    });
   }
 
-  async _prewarmChapterTexturesAndShaders(sceneInstance) {
+  async _prewarmChapterTexturesAndShaders(sceneInstance, { yieldFrames = true } = {}) {
     if (!this.renderer || !sceneInstance?.group) return;
     const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
     const seenTextures = [];
@@ -586,38 +608,15 @@ export class SceneManager {
       }
     });
 
-    // Spread GPU texture decode & mipmap generation (max 2 textures per frame)
     for (let i = 0; i < seenTextures.length; i++) {
       this.renderer.initTexture(seenTextures[i]);
-      if (i % 2 === 1 && i < seenTextures.length - 1) {
+      if (yieldFrames && i % 2 === 1 && i < seenTextures.length - 1) {
         await nextFrame();
       }
     }
 
     if (typeof this.renderer.compileAsync === 'function') {
       await this.renderer.compileAsync(sceneInstance.group, this.camera, this.scene).catch(() => {});
-    }
-
-    // Execute tiny 4x4 offscreen GPU render only when not mid-transition scroll
-    if (this._warmupTarget) {
-      await nextFrame();
-      if (this.lastScrollAt > 0 && performance.now() - this.lastScrollAt < 380) {
-        await this._waitUntilScrollCalm();
-      }
-      const prevStates = [];
-      for (const entry of this.loadedChapters.values()) {
-        prevStates.push([entry.group, entry.group.visible]);
-        entry.group.visible = false;
-      }
-      const prevVis = sceneInstance.group.visible;
-      sceneInstance.group.visible = true;
-      this.renderer.setRenderTarget(this._warmupTarget);
-      this.renderer.render(this.scene, this.camera);
-      this.renderer.setRenderTarget(null);
-      sceneInstance.group.visible = prevVis;
-      for (const [grp, vis] of prevStates) {
-        grp.visible = vis;
-      }
     }
   }
 
@@ -640,11 +639,26 @@ export class SceneManager {
       cacheBaseMaterials(sceneInstance.group);
       sceneInstance.group.visible = false;
       this.scene.add(sceneInstance.group);
-      await this._prewarmChapterTexturesAndShaders(sceneInstance);
+
+      // Register & position immediately at latest scroll progress so objects appear on the very next frame
       this.loadedChapters.set(chapterId, sceneInstance);
       this.loadingPromises.delete(chapterId);
       this._applyResponsiveStageOffset();
+
+      const latestP = this.chapterScrollMap.get(chapterId);
+      if (latestP !== undefined && typeof sceneInstance.setProgress === 'function') {
+        sceneInstance.setProgress(Math.max(0, Math.min(1, (latestP - 0.36) / 0.28)));
+      }
       this._applyChapterTransform(chapterId, sceneInstance);
+
+      const isVisibleNow =
+        chapterId === this.activeChapterId ||
+        (latestP !== undefined && latestP > 0.02 && latestP < 0.96);
+      if (isVisibleNow) {
+        this._prewarmChapterTexturesAndShaders(sceneInstance, { yieldFrames: false });
+      } else {
+        await this._prewarmChapterTexturesAndShaders(sceneInstance, { yieldFrames: true });
+      }
       return sceneInstance;
     });
 
@@ -745,6 +759,15 @@ export class SceneManager {
     this.lastScrollAt = performance.now();
     const p = Math.max(0, Math.min(1, sectionProgress));
     this.chapterScrollMap.set(chapterId, p);
+
+    if (p > 0.01 && p < 0.96 && !this.loadedChapters.has(chapterId)) {
+      this.ensureChapterLoaded(chapterId);
+      const curIdx = this.chapterIndexMap.get(chapterId) ?? 0;
+      const nextCh = this.chapters[curIdx + 1];
+      if (nextCh && !this.loadedChapters.has(nextCh.id)) {
+        this.ensureChapterLoaded(nextCh.id);
+      }
+    }
 
     if (chapterId === this.activeChapterId) {
       const inner = Math.max(0, Math.min(1, (p - 0.36) / 0.28));
@@ -980,9 +1003,45 @@ export class SceneManager {
     }
   }
 
+  /**
+   * Attaches an asynchronously loaded GLTF/GLB model directly into an already-live chapter
+   * container with material opacity/emissive sync and zero blocking on scene appearance.
+   */
+  hydrateModel(chapterId, parentGroup, modelObj, setupFn) {
+    if (!modelObj || !parentGroup) return;
+    const entry = this.loadedChapters.get(chapterId);
+    if (entry?._disposed) {
+      this.assetLoader.disposeGroup(modelObj);
+      return;
+    }
+
+    if (typeof setupFn === 'function') {
+      setupFn(modelObj);
+    }
+    if (parentGroup.userData?.interactable) {
+      tagInteractable(modelObj, parentGroup.userData.interactable);
+    }
+
+    cacheBaseMaterials(modelObj);
+    parentGroup.add(modelObj);
+
+    if (entry) {
+      cacheBaseMaterials(entry.group);
+      if (entry._lastWeight !== undefined) {
+        setGroupOpacity(modelObj, entry._lastWeight);
+      }
+    }
+
+    this._prewarmChapterTexturesAndShaders(
+      { group: modelObj },
+      { yieldFrames: chapterId !== this.activeChapterId }
+    );
+  }
+
   disposeChapter(chapterId) {
     const entry = this.loadedChapters.get(chapterId);
     if (!entry) return;
+    entry._disposed = true;
     if (typeof entry.dispose === 'function') entry.dispose();
     this.scene.remove(entry.group);
     this.assetLoader.disposeGroup(entry.group);

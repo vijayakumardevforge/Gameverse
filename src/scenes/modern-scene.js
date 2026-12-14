@@ -32,7 +32,7 @@ function tunePedestalContrast(pedestal, ringIntensity = 2.45, topHex = 0x4b586e)
   });
 }
 
-export async function createModernScene({ assetLoader, qualityPreset, chapterData }) {
+export async function createModernScene({ assetLoader, qualityPreset, chapterData, sceneManager }) {
   const group = new THREE.Group();
   group.name = 'chapter-modern-era';
 
@@ -59,9 +59,7 @@ export async function createModernScene({ assetLoader, qualityPreset, chapterDat
   outerRimBleed.position.y = 0.017;
   stage.add(outerRimBleed);
 
-  const consoleModel = await assetLoader.loadModel('/assets/3d/modern-era/gaming_console/gaming_console_1k.gltf');
-
-  // 1) Architectural Studio Desk + 4K Ultrawide Display + Mechanical KB & Mouse + VR Wing
+  // 1) Architectural Studio Desk + 4K Ultrawide Display + Mechanical KB & Mouse + VR Wing (ready at 0ms!)
   const { group: deskModel, topY: deskTopY, screenCanvas: monitorScreen } = buildStudioTechDeskAndDisplay();
   deskModel.position.set(-0.18, 0.015, -0.56);
   deskModel.rotation.y = 0.06;
@@ -78,26 +76,41 @@ export async function createModernScene({ assetLoader, qualityPreset, chapterDat
   deskModel.add(vrGroup);
   attachContactShadow(vrGroup, deskModel, deskTopY + 0.002, 0.48);
 
-  // 2) Poly Haven Modern Console on front-left of pedestal (Interactable #1)
+  // 2) Poly Haven Modern Console on front-left (hydrates non-blocking so desk, VR, PC & handheld appear at 0ms!)
   const consoleGroup = new THREE.Group();
   consoleGroup.position.set(-0.88, 0.015, 0.58);
   consoleGroup.rotation.y = 0.44;
-  if (consoleModel) {
-    enhanceMaterialsForRealism(consoleModel, 0.82);
-    consoleModel.traverse((c) => {
-      if (c.isMesh && c.material?.emissive && c.material.emissive.getHex() > 0) {
-        c.material.emissiveIntensity = Math.min(c.material.emissiveIntensity || 0.9, 1.05);
-      }
-    });
-    assetLoader.normalizeAndCenter(consoleModel, 1.38);
-    placeOnSurface(consoleModel, 0);
-    consoleGroup.add(consoleModel);
-    attachContactShadow(consoleModel, consoleGroup, 0.004, 0.66);
-  } else {
-    consoleGroup.add(buildProceduralFallbackBox(0x1e293b, 0.85, 1.2, 0.45));
-  }
   tagInteractable(consoleGroup, { ...chapterData.interactiveObjects[1], chapterId: chapterData.id });
   stage.add(consoleGroup);
+
+  const chapterId = chapterData?.id || 'modern-era';
+  let disposed = false;
+  assetLoader.loadModel('/assets/3d/modern-era/gaming_console/gaming_console_1k.gltf').then((consoleModel) => {
+    if (disposed) {
+      if (consoleModel) assetLoader.disposeGroup(consoleModel);
+      return;
+    }
+    const targetObj = consoleModel || buildProceduralFallbackBox(0x1e293b, 0.85, 1.2, 0.45);
+    const setupConsole = (m) => {
+      if (consoleModel) {
+        enhanceMaterialsForRealism(m, 0.82);
+        m.traverse((c) => {
+          if (c.isMesh && c.material?.emissive && c.material.emissive.getHex() > 0) {
+            c.material.emissiveIntensity = Math.min(c.material.emissiveIntensity || 0.9, 1.05);
+          }
+        });
+        assetLoader.normalizeAndCenter(m, 1.38);
+        placeOnSurface(m, 0);
+        attachContactShadow(m, consoleGroup, 0.004, 0.66);
+      }
+    };
+    if (sceneManager) {
+      sceneManager.hydrateModel(chapterId, consoleGroup, targetObj, setupConsole);
+    } else {
+      setupConsole(targetObj);
+      consoleGroup.add(targetObj);
+    }
+  });
 
   // 3) Next-Gen Dual-Tone Wireless Controller Dock right beside console
   const gamepadDock = buildModernWirelessGamepad();
@@ -163,6 +176,7 @@ export async function createModernScene({ assetLoader, qualityPreset, chapterDat
       animateParticleField(particles, elapsed, 0.18);
     },
     dispose() {
+      disposed = true;
       monitorScreen.dispose();
       handheldScreen.dispose();
     }

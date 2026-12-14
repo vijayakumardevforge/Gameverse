@@ -13,12 +13,17 @@ export class LoadingScreen {
     if (this.statusEl && message) this.statusEl.textContent = message;
   }
 
-  finish() {
+  finish(immediate = false) {
     this.setProgress(100, 'PIXEL WORLD READY');
     if (this.root) {
-      setTimeout(() => {
+      if (immediate) {
+        this.root.style.transition = 'none';
         this.root.classList.add('is-done');
-      }, 220);
+        return;
+      }
+      requestAnimationFrame(() => {
+        this.root.classList.add('is-done');
+      });
     }
   }
 }

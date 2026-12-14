@@ -40,8 +40,45 @@ export class AnimationController {
     this._initSectionTriggers();
     this._cacheChapterAnchors();
     this._initKeyboardScroll();
+    ScrollTrigger.refresh();
+    this._syncRestoredScrollState();
     this._syncTimelineCursor();
     this._startMainLoop();
+  }
+
+  /**
+   * Immediately restores canvas visibility, active chapter, and scroll progress on boot
+   * (especially critical when refreshing the browser while scrolled partway down the page).
+   */
+  _syncRestoredScrollState() {
+    const vh = Math.max(1, window.innerHeight);
+    const sections = gsap.utils.toArray('.story-section');
+    let activeSec = sections[0];
+    let bestOverlap = -1;
+
+    for (const sec of sections) {
+      const r = sec.getBoundingClientRect();
+      const chId = sec.dataset.chapterId;
+      if (chId) {
+        const totalDist = vh + Math.max(1, r.height);
+        const p = Math.max(0, Math.min(1, (vh - r.top) / totalDist));
+        if (p > 0.01 && p < 0.99) {
+          this.sceneManager.updateChapterScroll(chId, p);
+        }
+      }
+      const overlap = Math.max(0, Math.min(r.bottom, vh * 0.6) - Math.max(r.top, vh * 0.35));
+      if (overlap > bestOverlap) {
+        bestOverlap = overlap;
+        activeSec = sec;
+      }
+    }
+
+    if (activeSec && window.scrollY > 40) {
+      const era = activeSec.dataset.era || 'opening';
+      const chapterId = activeSec.dataset.chapterId || null;
+      const chapterIndex = Number(activeSec.dataset.chapterIndex || 0);
+      this._activateSection(era, chapterId, chapterIndex);
+    }
   }
 
   _isNormalScrollRegion() {
@@ -435,6 +472,9 @@ export class AnimationController {
   scrollToTarget(selectorOrEl) {
     const el = typeof selectorOrEl === 'string' ? document.querySelector(selectorOrEl) : selectorOrEl;
     if (!el) return;
+    if (el.dataset?.chapterId) {
+      this.sceneManager.ensureChapterLoaded(el.dataset.chapterId);
+    }
     if (this.lenis && !this.perf.reducedMotion) {
       this.lenis.scrollTo(el, { offset: 0, duration: 1.25 });
     } else {

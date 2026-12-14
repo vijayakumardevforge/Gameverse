@@ -18,7 +18,7 @@ import {
   buildOnlineWidescreenMonitor
 } from './hardware-builder.js';
 
-export async function createOnlineScene({ assetLoader, qualityPreset, chapterData }) {
+export async function createOnlineScene({ assetLoader, qualityPreset, chapterData, sceneManager }) {
   const group = new THREE.Group();
   group.name = 'chapter-online-era';
 
@@ -26,21 +26,9 @@ export async function createOnlineScene({ assetLoader, qualityPreset, chapterDat
   stage.position.set(2.08, -0.45, 0);
   group.add(stage);
 
-  const [diffMap, roughMap, pcGlb, pcbModel, headsetGlb, kbGlb] = await Promise.all([
-    assetLoader.loadTexture('/assets/textures/metal_plate_02/metal_plate_02_diff_1k.jpg'),
-    assetLoader.loadTexture('/assets/textures/metal_plate_02/metal_plate_02_rough_1k.jpg'),
-    assetLoader.loadModel('/assets/3d/online-era/gaming_computer.glb'),
-    assetLoader.loadModel('/assets/3d/online-era/circuit_board/circuit_board_1k.gltf'),
-    assetLoader.loadModel('/assets/3d/online-era/gaming_headset.glb'),
-    assetLoader.loadModel('/assets/3d/online-era/mechanical_keyboard.glb')
-  ]);
-
   const deckGeo = new THREE.CylinderGeometry(2.5, 2.6, 0.14, 64);
-  if (diffMap) diffMap.colorSpace = THREE.SRGBColorSpace;
   const deckMat = new THREE.MeshStandardMaterial({
-    color: diffMap ? 0xffffff : 0x0f2740,
-    map: diffMap || null,
-    roughnessMap: roughMap || null,
+    color: 0x0f2740,
     roughness: 0.42,
     metalness: 0.72
   });
@@ -49,82 +37,38 @@ export async function createOnlineScene({ assetLoader, qualityPreset, chapterDat
   stage.add(deck);
   stage.add(createPedestal(2.52, 0x07131f, 0x10b981));
 
-  // Interactive Cluster 1: Gaming PC Rig (Transparent Glass Side Facing Viewer!), Widescreen Monitor, Keyboard, Headset & Controller
+  // Hydrate brushed metal plate textures cleanly without blocking frame-0 scene render
+  const chapterId = chapterData?.id || 'online-era';
+  let disposed = false;
+
+  Promise.all([
+    assetLoader.loadTexture('/assets/textures/metal_plate_02/metal_plate_02_diff_1k.jpg'),
+    assetLoader.loadTexture('/assets/textures/metal_plate_02/metal_plate_02_rough_1k.jpg')
+  ]).then(([diffMap, roughMap]) => {
+    if (disposed) return;
+    if (diffMap) {
+      diffMap.colorSpace = THREE.SRGBColorSpace;
+      deckMat.color.setHex(0xffffff);
+      deckMat.map = diffMap;
+    }
+    if (roughMap) {
+      deckMat.roughnessMap = roughMap;
+    }
+    deckMat.needsUpdate = true;
+  });
+
+  // Interactive Cluster 1: Gaming PC Rig, Widescreen Monitor, Keyboard, Headset & Controller
   const pcStation = new THREE.Group();
   pcStation.position.set(0, 0.015, 0);
 
-  if (pcGlb) {
-    optimizeStaticModel(pcGlb, { smoothAngle: 0, mergeByMaterial: true });
-    enhanceMaterialsForRealism(pcGlb, 1.15, 'brushed');
-    pcGlb.traverse((c) => {
-      if (!c.isMesh || !c.material) return;
-      const name = c.material.name;
-      if (name === 'mat24') {
-        // Crystal-clear tempered glass side panel showing internal components
-        c.material.color.setHex(0xbae6fd);
-        c.material.roughness = 0.05;
-        c.material.clearcoat = 1.0;
-        c.material.opacity = 0.16;
-        c.material.transparent = true;
-        c.material.depthWrite = false;
-      } else if (name === 'mat8' || name === 'mat3') {
-        // Illuminated internal RGB fans and coolant/trim accents
-        c.material.emissive = c.material.color.clone();
-        c.material.emissiveIntensity = 1.45;
-      } else if (name === 'mat10' || name === 'mat9' || name === 'mat11') {
-        // Subtle emerald/cyan glow on internal motherboard & GPU hardware
-        c.material.emissive = new THREE.Color(0x059669);
-        c.material.emissiveIntensity = 0.48;
-      }
-    });
-    assetLoader.normalizeAndCenter(pcGlb, 1.18);
-    // Rotate +2.48 rad so the -Z glass window faces left-front and the -X triple RGB front fans face right-front
-    pcGlb.position.set(-0.94, 0, -0.02);
-    pcGlb.rotation.y = 2.48;
-    placeOnSurface(pcGlb, 0);
-    pcStation.add(pcGlb);
-    attachContactShadow(pcGlb, pcStation, 0.004, 0.68);
-
-    // Subtle interior illumination glow inside case bay
-    const caseGlow = createGlowHalo(0x10b981, 0.95, 0.34);
-    caseGlow.position.set(-0.9, 0.56, 0.08);
-    pcStation.add(caseGlow);
-  } else {
-    pcStation.add(buildProceduralFallbackBox(0x0ea5e9, 0.7, 1.1, 0.7));
-  }
-
-  // Back-center: 64P Dedicated Arena Widescreen Monitor (cleanly separated from PC tower)
+  // Back-center: 64P Dedicated Arena Widescreen Monitor (visible immediately on frame 0)
   const { group: widescreenMonitor, screenCanvas: monitorScreen } = buildOnlineWidescreenMonitor();
   widescreenMonitor.position.set(0.06, 0, -0.48);
   widescreenMonitor.rotation.y = 0.04;
   pcStation.add(widescreenMonitor);
   attachContactShadow(widescreenMonitor, pcStation, 0.004, 0.56);
 
-  // Mid-center: Mechanical Keyboard cleanly laid directly in front of monitor (100% visible)
-  if (kbGlb) {
-    optimizeStaticModel(kbGlb, { smoothAngle: 0, mergeByMaterial: true });
-    enhanceMaterialsForRealism(kbGlb, 1.0, 'abs');
-    assetLoader.normalizeAndCenter(kbGlb, 0.78);
-    kbGlb.position.set(0.06, 0, 0.34);
-    kbGlb.rotation.y = 0.04;
-    placeOnSurface(kbGlb, 0);
-    pcStation.add(kbGlb);
-    attachContactShadow(kbGlb, pcStation, 0.004, 0.55);
-  }
-
-  // Front-left: Voice Multiplayer Headset neatly placed ahead of PC tower
-  if (headsetGlb) {
-    optimizeStaticModel(headsetGlb, { smoothAngle: Math.PI / 4, mergeByMaterial: true });
-    enhanceMaterialsForRealism(headsetGlb, 1.1, 'abs');
-    assetLoader.normalizeAndCenter(headsetGlb, 0.46);
-    headsetGlb.position.set(-0.74, 0, 0.92);
-    headsetGlb.rotation.y = 0.52;
-    placeOnSurface(headsetGlb, 0);
-    pcStation.add(headsetGlb);
-    attachContactShadow(headsetGlb, pcStation, 0.004, 0.55);
-  }
-
-  // Front-center: Sleek Pearl-Slate 2000s Controller (completely clear ahead of keyboard & PCB)
+  // Front-center: Sleek Pearl-Slate 2000s Controller (visible immediately on frame 0)
   const onlinePad = buildOnlineController2000s();
   onlinePad.scale.setScalar(0.64);
   onlinePad.position.set(0.08, 0, 1.05);
@@ -193,19 +137,97 @@ export async function createOnlineScene({ assetLoader, qualityPreset, chapterDat
   rackGlass.position.set(0, 0.73, 0.372);
   serverNode.add(rackGlass);
 
-  // Poly Haven 1K Motherboard neatly showcased in front-right zone (completely clear of keyboard & controller)
-  if (pcbModel) {
-    enhanceMaterialsForRealism(pcbModel, 1.15);
-    assetLoader.normalizeAndCenter(pcbModel, 0.76);
-    pcbModel.position.set(0.16, 0.04, 1.08);
-    pcbModel.rotation.x = -0.48;
-    pcbModel.rotation.y = 0.05;
-    placeOnSurface(pcbModel, 0);
-    serverNode.add(pcbModel);
-  }
-
   tagInteractable(serverNode, { ...chapterData.interactiveObjects[1], chapterId: chapterData.id });
   stage.add(serverNode);
+
+  const attachModel = (parent, model, setupFn) => {
+    if (disposed) {
+      if (model) assetLoader.disposeGroup(model);
+      return;
+    }
+    if (sceneManager) {
+      sceneManager.hydrateModel(chapterId, parent, model, setupFn);
+    } else if (model) {
+      setupFn(model);
+      parent.add(model);
+    }
+  };
+
+  // Hydrate PC tower, PCB, headset & keyboard asynchronously without blocking frame-0 render
+  assetLoader.loadModel('/assets/3d/online-era/gaming_computer.glb').then((pcGlb) => {
+    if (!pcGlb) {
+      attachModel(pcStation, buildProceduralFallbackBox(0x0ea5e9, 0.7, 1.1, 0.7), () => {});
+      return;
+    }
+    attachModel(pcStation, pcGlb, (m) => {
+      optimizeStaticModel(m, { smoothAngle: 0, mergeByMaterial: true });
+      enhanceMaterialsForRealism(m, 1.15, 'brushed');
+      m.traverse((c) => {
+        if (!c.isMesh || !c.material) return;
+        const name = c.material.name;
+        if (name === 'mat24') {
+          c.material.color.setHex(0xbae6fd);
+          c.material.roughness = 0.05;
+          c.material.clearcoat = 1.0;
+          c.material.opacity = 0.16;
+          c.material.transparent = true;
+          c.material.depthWrite = false;
+        } else if (name === 'mat8' || name === 'mat3') {
+          c.material.emissive = c.material.color.clone();
+          c.material.emissiveIntensity = 1.45;
+        } else if (name === 'mat10' || name === 'mat9' || name === 'mat11') {
+          c.material.emissive = new THREE.Color(0x059669);
+          c.material.emissiveIntensity = 0.48;
+        }
+      });
+      assetLoader.normalizeAndCenter(m, 1.18);
+      m.position.set(-0.94, 0, -0.02);
+      m.rotation.y = 2.48;
+      placeOnSurface(m, 0);
+      attachContactShadow(m, pcStation, 0.004, 0.68);
+      const caseGlow = createGlowHalo(0x10b981, 0.95, 0.34);
+      caseGlow.position.set(-0.9, 0.56, 0.08);
+      pcStation.add(caseGlow);
+    });
+  });
+
+  assetLoader.loadModel('/assets/3d/online-era/mechanical_keyboard.glb').then((kbGlb) => {
+    if (!kbGlb) return;
+    attachModel(pcStation, kbGlb, (m) => {
+      optimizeStaticModel(m, { smoothAngle: 0, mergeByMaterial: true });
+      enhanceMaterialsForRealism(m, 1.0, 'abs');
+      assetLoader.normalizeAndCenter(m, 0.78);
+      m.position.set(0.06, 0, 0.34);
+      m.rotation.y = 0.04;
+      placeOnSurface(m, 0);
+      attachContactShadow(m, pcStation, 0.004, 0.55);
+    });
+  });
+
+  assetLoader.loadModel('/assets/3d/online-era/gaming_headset.glb').then((headsetGlb) => {
+    if (!headsetGlb) return;
+    attachModel(pcStation, headsetGlb, (m) => {
+      optimizeStaticModel(m, { smoothAngle: Math.PI / 4, mergeByMaterial: true });
+      enhanceMaterialsForRealism(m, 1.1, 'abs');
+      assetLoader.normalizeAndCenter(m, 0.46);
+      m.position.set(-0.74, 0, 0.92);
+      m.rotation.y = 0.52;
+      placeOnSurface(m, 0);
+      attachContactShadow(m, pcStation, 0.004, 0.55);
+    });
+  });
+
+  assetLoader.loadModel('/assets/3d/online-era/circuit_board/circuit_board_1k.gltf').then((pcbModel) => {
+    if (!pcbModel) return;
+    attachModel(serverNode, pcbModel, (m) => {
+      enhanceMaterialsForRealism(m, 1.15);
+      assetLoader.normalizeAndCenter(m, 0.76);
+      m.position.set(0.16, 0.04, 1.08);
+      m.rotation.x = -0.48;
+      m.rotation.y = 0.05;
+      placeOnSurface(m, 0);
+    });
+  });
 
   // Overhead Global Multiplayer Network Globe cleanly above monitor & rack
   const netGroup = new THREE.Group();
@@ -277,6 +299,7 @@ export async function createOnlineScene({ assetLoader, qualityPreset, chapterDat
       animateParticleField(particles, elapsed, 0.2);
     },
     dispose() {
+      disposed = true;
       monitorScreen.dispose();
     }
   };

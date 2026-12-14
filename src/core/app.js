@@ -151,12 +151,14 @@ export class GameverseApp {
     this._bindGlobalControls();
     this._syncProgressUI();
 
-    // Warm up Chapter 01 and stagger subsequent chapters cleanly during idle frames
-    this.loadingScreen.setProgress(88, 'CALIBRATING TIMELINE...');
-    requestAnimationFrame(() => {
+    // Start warming active/opening chapters immediately at 0ms so scrolling right after refresh is instant
+    this.sceneManager.warmupAllChapters(this.sceneManager.activeChapterId);
+    this.loadingScreen.setProgress(100, 'PIXEL WORLD READY');
+    if (window.scrollY > 40) {
+      this.loadingScreen.finish(true);
+    } else {
       this.loadingScreen.finish();
-      this.sceneManager.warmupAllChapters();
-    });
+    }
   }
 
   _renderChapterSections() {

@@ -15,7 +15,7 @@ import {
   attachLaptopLiveScreen
 } from './hardware-builder.js';
 
-export async function createRevolutionScene({ assetLoader, qualityPreset, chapterData }) {
+export async function createRevolutionScene({ assetLoader, qualityPreset, chapterData, sceneManager }) {
   const group = new THREE.Group();
   group.name = 'chapter-3d-revolution';
 
@@ -91,19 +91,32 @@ export async function createRevolutionScene({ assetLoader, qualityPreset, chapte
   tagInteractable(consoleCluster, { ...chapterData.interactiveObjects[0], chapterId: chapterData.id });
   stage.add(consoleCluster);
 
-  // Right: Poly Haven CC0 1K Classic 1990s Laptop WITH LIVE 3D Engine Rasterizer LCD!
-  const laptopModel = await assetLoader.loadModel('/assets/3d/3d-revolution/classic_laptop/classic_laptop_1k.gltf');
+  // Right: Hydrate Classic 1990s Laptop non-blocking so PS1, DualShock & Crystal appear at 0ms
+  const chapterId = chapterData?.id || '3d-revolution';
+  let disposed = false;
   let laptopScreen = null;
-  if (laptopModel) {
-    enhanceMaterialsForRealism(laptopModel, 1.1);
-    laptopScreen = attachLaptopLiveScreen(laptopModel);
-    assetLoader.normalizeAndCenter(laptopModel, 1.24);
-    laptopModel.position.set(0.95, 0.015, -0.3);
-    laptopModel.rotation.y = -0.44;
-    placeOnSurface(laptopModel, 0.015);
-    stage.add(laptopModel);
-    attachContactShadow(laptopModel, stage, 0.017, 0.62);
-  }
+  assetLoader.loadModel('/assets/3d/3d-revolution/classic_laptop/classic_laptop_1k.gltf').then((laptopModel) => {
+    if (!laptopModel) return;
+    if (disposed) {
+      assetLoader.disposeGroup(laptopModel);
+      return;
+    }
+    const setupLaptop = (m) => {
+      enhanceMaterialsForRealism(m, 1.1);
+      laptopScreen = attachLaptopLiveScreen(m);
+      assetLoader.normalizeAndCenter(m, 1.24);
+      m.position.set(0.95, 0.015, -0.3);
+      m.rotation.y = -0.44;
+      placeOnSurface(m, 0.015);
+      attachContactShadow(m, stage, 0.017, 0.62);
+    };
+    if (sceneManager) {
+      sceneManager.hydrateModel(chapterId, stage, laptopModel, setupLaptop);
+    } else {
+      setupLaptop(laptopModel);
+      stage.add(laptopModel);
+    }
+  });
 
   // CENTERPIECE: PIXEL-TO-3D MORPH VOXEL CLOUD -> FACETED SAPPHIRE CRYSTAL
   const gridN = 14;
@@ -224,6 +237,7 @@ export async function createRevolutionScene({ assetLoader, qualityPreset, chapte
       }
     },
     dispose() {
+      disposed = true;
       if (laptopScreen) laptopScreen.dispose();
     }
   };

@@ -13,7 +13,7 @@ import {
   buildProceduralFallbackBox
 } from './scene-helpers.js';
 
-export async function createArcadeScene({ assetLoader, qualityPreset, chapterData }) {
+export async function createArcadeScene({ assetLoader, qualityPreset, chapterData, sceneManager }) {
   const group = new THREE.Group();
   group.name = 'chapter-arcade';
 
@@ -30,31 +30,9 @@ export async function createArcadeScene({ assetLoader, qualityPreset, chapterDat
   const pedestal = createPedestal(2.5, 0x1a0830, 0xec4899);
   stage.add(pedestal);
 
-  const [arcadeDetailed, crtTv] = await Promise.all([
-    assetLoader.loadModel('/assets/3d/arcade/arcade_detailed.glb'),
-    assetLoader.loadModel('/assets/3d/arcade/television_01/Television_01_1k.gltf')
-  ]);
-
   const cabinetGroup = new THREE.Group();
   cabinetGroup.position.set(-0.55, 0.015, 0.28);
   cabinetGroup.rotation.y = 0.24;
-
-  if (arcadeDetailed) {
-    optimizeStaticModel(arcadeDetailed, { smoothAngle: Math.PI / 5, mergeByMaterial: true });
-    enhanceMaterialsForRealism(arcadeDetailed, 1.05, 'abs');
-    arcadeDetailed.traverse((child) => {
-      if (child.isMesh && child.material && 'clearcoat' in child.material) {
-        child.material.clearcoat = 0.45;
-        child.material.clearcoatRoughness = 0.22;
-      }
-    });
-    assetLoader.normalizeAndCenter(arcadeDetailed, 1.95);
-    arcadeDetailed.rotation.y = Math.PI / 2;
-    placeOnSurface(arcadeDetailed, 0);
-    cabinetGroup.add(arcadeDetailed);
-  } else {
-    cabinetGroup.add(buildProceduralFallbackBox(0xec4899, 0.9, 1.7, 0.9));
-  }
 
   const pongScreen = createCanvasScreen(512, 320, (ctx, w, h, t) => {
     ctx.fillStyle = '#080316';
@@ -101,22 +79,62 @@ export async function createArcadeScene({ assetLoader, qualityPreset, chapterDat
 
   tagInteractable(cabinetGroup, { ...chapterData.interactiveObjects[0], chapterId: chapterData.id });
   stage.add(cabinetGroup);
-  if (arcadeDetailed) attachContactShadow(arcadeDetailed, cabinetGroup, 0.004, 0.66);
 
   const tvGroup = new THREE.Group();
   tvGroup.position.set(0.95, 0.015, 0.05);
   tvGroup.rotation.y = -0.36;
-  if (crtTv) {
-    enhanceMaterialsForRealism(crtTv, 1.2);
-    assetLoader.normalizeAndCenter(crtTv, 1.32);
-    placeOnSurface(crtTv, 0);
-    tvGroup.add(crtTv);
-    attachContactShadow(crtTv, tvGroup, 0.004, 0.62);
-  } else {
-    tvGroup.add(buildProceduralFallbackBox(0x92400e, 1.0, 0.9, 0.8));
-  }
   tagInteractable(tvGroup, { ...chapterData.interactiveObjects[1], chapterId: chapterData.id });
   stage.add(tvGroup);
+
+  const chapterId = chapterData?.id || 'arcade';
+  let disposed = false;
+
+  const attachModel = (parent, model, setupFn) => {
+    if (disposed) {
+      if (model) assetLoader.disposeGroup(model);
+      return;
+    }
+    if (sceneManager) {
+      sceneManager.hydrateModel(chapterId, parent, model, setupFn);
+    } else if (model) {
+      setupFn(model);
+      parent.add(model);
+    }
+  };
+
+  assetLoader.loadModel('/assets/3d/arcade/arcade_detailed.glb').then((arcadeDetailed) => {
+    if (!arcadeDetailed) {
+      attachModel(cabinetGroup, buildProceduralFallbackBox(0xec4899, 0.9, 1.7, 0.9), () => {});
+      return;
+    }
+    attachModel(cabinetGroup, arcadeDetailed, (m) => {
+      optimizeStaticModel(m, { smoothAngle: Math.PI / 5, mergeByMaterial: true });
+      enhanceMaterialsForRealism(m, 1.05, 'abs');
+      m.traverse((child) => {
+        if (child.isMesh && child.material && 'clearcoat' in child.material) {
+          child.material.clearcoat = 0.45;
+          child.material.clearcoatRoughness = 0.22;
+        }
+      });
+      assetLoader.normalizeAndCenter(m, 1.95);
+      m.rotation.y = Math.PI / 2;
+      placeOnSurface(m, 0);
+      attachContactShadow(m, cabinetGroup, 0.004, 0.66);
+    });
+  });
+
+  assetLoader.loadModel('/assets/3d/arcade/television_01/Television_01_1k.gltf').then((crtTv) => {
+    if (!crtTv) {
+      attachModel(tvGroup, buildProceduralFallbackBox(0x92400e, 1.0, 0.9, 0.8), () => {});
+      return;
+    }
+    attachModel(tvGroup, crtTv, (m) => {
+      enhanceMaterialsForRealism(m, 1.2);
+      assetLoader.normalizeAndCenter(m, 1.32);
+      placeOnSurface(m, 0);
+      attachContactShadow(m, tvGroup, 0.004, 0.62);
+    });
+  });
 
   const pCount = Math.round(140 * qualityPreset.particleScale);
   const particles = createParticleField(pCount, 0x22d3ee, 5.4, 0.055);
@@ -142,6 +160,7 @@ export async function createArcadeScene({ assetLoader, qualityPreset, chapterDat
       }
     },
     dispose() {
+      disposed = true;
       pongScreen.dispose();
     }
   };
