@@ -12,25 +12,6 @@ An interactive, scroll-driven 3D storytelling museum showcasing the evolution of
 - **Gaming Knowledge Quiz & Hidden Secrets:** Chapter trivia with score tracking and hidden discovery Easter eggs.
 - **Performance & Accessibility:** Performance / Balanced / High Quality modes, hidden-tab render pausing, mobile optimization, Reduced Motion mode, muted-by-default Web Audio soundscapes, and a 2D fallback if WebGL is unavailable.
 
-## Running Locally
-
-### Prerequisites
-- Node.js 18+ and npm
-
-### Install & Run Development Server
-```bash
-npm install
-npm run dev
-```
-Open `http://localhost:5173` in your browser.
-
-### Production Build & Preview
-```bash
-npm run build
-npm run preview
-```
-Open `http://localhost:4173` in your browser.
-
 ## Documentation
 - [Asset Credits & Licensing](./ASSET_CREDITS.md) & [Detailed Asset Manifest Docs](./docs/ASSET_CREDITS.md)
 - [Historical Sources](./docs/HISTORICAL_SOURCES.md)
