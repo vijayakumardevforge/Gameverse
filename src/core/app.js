@@ -143,7 +143,8 @@ export class GameverseApp {
       audioManager: this.audio,
       eraCursor: this.cursor,
       onEraChange: (payload) => this._handleEraChange(payload),
-      onProgressChange: (p) => this.timeline.setProgress(p)
+      onProgressChange: (p) => this.timeline.setProgress(p),
+      onHudCompactChange: (compact) => this.hud.setCompactMode(compact)
     });
 
     this.animationController.init();

@@ -3,6 +3,7 @@ import {
   tagInteractable,
   enhanceMaterialsForRealism,
   placeOnSurface,
+  attachContactShadow,
   createPedestal,
   createParticleField,
   animateParticleField,
@@ -11,8 +12,25 @@ import {
 } from './scene-helpers.js';
 import {
   buildStudioTechDeskAndDisplay,
-  buildSpatialVRHeadset
+  buildSpatialVRHeadset,
+  buildModernGamingPCTower,
+  buildModernHybridHandheld,
+  buildModernWirelessGamepad
 } from './hardware-builder.js';
+
+function tunePedestalContrast(pedestal, ringIntensity = 2.45, topHex = 0x4b586e) {
+  pedestal.traverse((c) => {
+    if (!c.isMesh || !c.material) return;
+    if (c.material.emissive && c.material.emissive.getHex() > 0) {
+      c.material.color.setHex(0x0f2744);
+      c.material.emissive.setHex(0x38bdf8);
+      c.material.emissiveIntensity = ringIntensity;
+    } else if (c.geometry?.type === 'CylinderGeometry' && c.position.y > 0) {
+      c.material.color.setHex(topHex);
+      c.material.envMapIntensity = 0.28;
+    }
+  });
+}
 
 export async function createModernScene({ assetLoader, qualityPreset, chapterData }) {
   const group = new THREE.Group();
@@ -22,58 +40,116 @@ export async function createModernScene({ assetLoader, qualityPreset, chapterDat
   stage.position.set(2.08, -0.45, 0);
   group.add(stage);
 
-  stage.add(createPedestal(2.55, 0x0b0f18, 0x38bdf8));
+  const pedestal = createPedestal(2.55, 0x0b0f18, 0x38bdf8);
+  tunePedestalContrast(pedestal, 2.45, 0x4b586e);
+  stage.add(pedestal);
+
+  // Delicate outer LED rim bleed strip hugging the stage perimeter cleanly
+  const outerRimBleed = new THREE.Mesh(
+    new THREE.RingGeometry(2.36, 2.52, 72),
+    new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.16,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    })
+  );
+  outerRimBleed.rotation.x = -Math.PI / 2;
+  outerRimBleed.position.y = 0.017;
+  stage.add(outerRimBleed);
 
   const consoleModel = await assetLoader.loadModel('/assets/3d/modern-era/gaming_console/gaming_console_1k.gltf');
 
-  // Architectural Titanium & Carbon Studio Desk + Live 4K Ultrawide Display on right-rear
+  // 1) Architectural Studio Desk + 4K Ultrawide Display + Mechanical KB & Mouse + VR Wing
   const { group: deskModel, topY: deskTopY, screenCanvas: monitorScreen } = buildStudioTechDeskAndDisplay();
-  deskModel.position.set(0.68, 0.015, -0.42);
-  deskModel.rotation.y = -0.26;
+  deskModel.position.set(-0.18, 0.015, -0.56);
+  deskModel.rotation.y = 0.06;
   stage.add(deskModel);
+  attachContactShadow(deskModel, stage, 0.017, 0.54);
 
-  // Poly Haven AAA 1K PBR Modern Console placed cleanly on front-left of pedestal
+  // VR Headset mounted on right wing of the desk, clear of monitor screen (Interactable #0)
+  const vrGroup = buildSpatialVRHeadset();
+  vrGroup.scale.setScalar(1.06);
+  vrGroup.position.set(0.56, deskTopY, 0.16);
+  vrGroup.rotation.y = -0.68;
+  placeOnSurface(vrGroup, deskTopY);
+  tagInteractable(vrGroup, { ...chapterData.interactiveObjects[0], chapterId: chapterData.id });
+  deskModel.add(vrGroup);
+  attachContactShadow(vrGroup, deskModel, deskTopY + 0.002, 0.48);
+
+  // 2) Poly Haven Modern Console on front-left of pedestal (Interactable #1)
   const consoleGroup = new THREE.Group();
-  consoleGroup.position.set(-0.76, 0.015, 0.62);
-  consoleGroup.rotation.y = 0.38;
+  consoleGroup.position.set(-0.88, 0.015, 0.58);
+  consoleGroup.rotation.y = 0.44;
   if (consoleModel) {
-    enhanceMaterialsForRealism(consoleModel, 1.3);
-    assetLoader.normalizeAndCenter(consoleModel, 1.42);
+    enhanceMaterialsForRealism(consoleModel, 0.82);
+    consoleModel.traverse((c) => {
+      if (c.isMesh && c.material?.emissive && c.material.emissive.getHex() > 0) {
+        c.material.emissiveIntensity = Math.min(c.material.emissiveIntensity || 0.9, 1.05);
+      }
+    });
+    assetLoader.normalizeAndCenter(consoleModel, 1.38);
     placeOnSurface(consoleModel, 0);
     consoleGroup.add(consoleModel);
+    attachContactShadow(consoleModel, consoleGroup, 0.004, 0.66);
   } else {
     consoleGroup.add(buildProceduralFallbackBox(0x1e293b, 0.85, 1.2, 0.45));
   }
   tagInteractable(consoleGroup, { ...chapterData.interactiveObjects[1], chapterId: chapterData.id });
   stage.add(consoleGroup);
 
-  // Flagship Curved-Glass Spatial VR Headset resting cleanly on front-right desktop surface
-  const vrGroup = buildSpatialVRHeadset();
-  const vrBaseY = 0.015 + deskTopY;
-  vrGroup.scale.setScalar(1.05);
-  vrGroup.position.set(0.9, vrBaseY, -0.2);
-  vrGroup.rotation.y = -0.44;
-  placeOnSurface(vrGroup, vrBaseY);
-  tagInteractable(vrGroup, { ...chapterData.interactiveObjects[0], chapterId: chapterData.id });
-  stage.add(vrGroup);
+  // 3) Next-Gen Dual-Tone Wireless Controller Dock right beside console
+  const gamepadDock = buildModernWirelessGamepad();
+  gamepadDock.position.set(-0.22, 0.015, 0.96);
+  gamepadDock.rotation.y = 0.34;
+  stage.add(gamepadDock);
+  attachContactShadow(gamepadDock, stage, 0.017, 0.52);
 
-  // Cinematic Halo Ring & Subtle Backlight Aura
-  const haloRing = new THREE.Mesh(
-    new THREE.TorusGeometry(1.98, 0.024, 16, 72),
+  // 4) Tempered-Glass Liquid-Cooled Modern PC Gaming Tower angled so both front intake & GPU interior face viewer
+  const pcTower = buildModernGamingPCTower();
+  pcTower.scale.setScalar(1.08);
+  pcTower.position.set(1.26, 0.015, -0.06);
+  pcTower.rotation.y = 0.52;
+  stage.add(pcTower);
+  attachContactShadow(pcTower, stage, 0.017, 0.62);
+
+  // 5) Docked Hybrid Handheld Gaming Console on front-right
+  const { group: handheldDock, screenCanvas: handheldScreen } = buildModernHybridHandheld();
+  handheldDock.scale.setScalar(1.12);
+  handheldDock.position.set(0.86, 0.015, 0.82);
+  handheldDock.rotation.y = -0.36;
+  stage.add(handheldDock);
+  attachContactShadow(handheldDock, stage, 0.017, 0.56);
+
+  // Architectural brushed-titanium backdrop ring with restrained subtle outer/inner glow
+  const archFrame = new THREE.Group();
+  archFrame.position.set(0.0, 1.32, -1.24);
+  const archMetal = new THREE.Mesh(
+    new THREE.TorusGeometry(1.94, 0.022, 14, 72),
     new THREE.MeshStandardMaterial({
-      color: 0x38bdf8,
-      emissive: 0x0ea5e9,
-      emissiveIntensity: 1.8,
-      roughness: 0.14
+      color: 0x334155,
+      roughness: 0.28,
+      metalness: 0.88,
+      envMapIntensity: 0.75
     })
   );
-  haloRing.position.set(0.0, 1.35, -1.18);
-  const backdropHalo = createGlowHalo(0x0ea5e9, 3.8, 0.2);
-  backdropHalo.position.set(0.0, 1.35, -1.25);
-  stage.add(haloRing, backdropHalo);
+  const archAccent = new THREE.Mesh(
+    new THREE.TorusGeometry(1.916, 0.009, 10, 72),
+    new THREE.MeshStandardMaterial({
+      color: 0x0c4a6e,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 2.35,
+      roughness: 0.2
+    })
+  );
+  const archSoftHalo = createGlowHalo(0x0ea5e9, 3.6, 0.12);
+  archSoftHalo.position.set(0, 0, -0.06);
+  archFrame.add(archMetal, archAccent, archSoftHalo);
+  stage.add(archFrame);
 
-  const pCount = Math.round(160 * qualityPreset.particleScale);
-  const particles = createParticleField(pCount, 0x7dd3fc, 5.8, 0.045);
+  const pCount = Math.round(130 * qualityPreset.particleScale);
+  const particles = createParticleField(pCount, 0x7dd3fc, 5.8, 0.042);
   group.add(particles);
 
   return {
@@ -81,12 +157,14 @@ export async function createModernScene({ assetLoader, qualityPreset, chapterDat
     interactables: [vrGroup, consoleGroup],
     update(dt, elapsed, reducedMotion) {
       monitorScreen.update(dt, elapsed);
+      handheldScreen.update(dt, elapsed);
       if (reducedMotion) return;
-      haloRing.rotation.z = elapsed * 0.18;
-      animateParticleField(particles, elapsed, 0.2);
+      archFrame.rotation.z = elapsed * 0.14;
+      animateParticleField(particles, elapsed, 0.18);
     },
     dispose() {
       monitorScreen.dispose();
+      handheldScreen.dispose();
     }
   };
 }

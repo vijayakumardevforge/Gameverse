@@ -4,6 +4,7 @@ import {
   enhanceMaterialsForRealism,
   optimizeStaticModel,
   placeOnSurface,
+  attachContactShadow,
   createCanvasScreen,
   createPedestal,
   createParticleField,
@@ -100,6 +101,7 @@ export async function createArcadeScene({ assetLoader, qualityPreset, chapterDat
 
   tagInteractable(cabinetGroup, { ...chapterData.interactiveObjects[0], chapterId: chapterData.id });
   stage.add(cabinetGroup);
+  if (arcadeDetailed) attachContactShadow(arcadeDetailed, cabinetGroup, 0.004, 0.66);
 
   const tvGroup = new THREE.Group();
   tvGroup.position.set(0.95, 0.015, 0.05);
@@ -109,6 +111,7 @@ export async function createArcadeScene({ assetLoader, qualityPreset, chapterDat
     assetLoader.normalizeAndCenter(crtTv, 1.32);
     placeOnSurface(crtTv, 0);
     tvGroup.add(crtTv);
+    attachContactShadow(crtTv, tvGroup, 0.004, 0.62);
   } else {
     tvGroup.add(buildProceduralFallbackBox(0x92400e, 1.0, 0.9, 0.8));
   }

@@ -12,7 +12,8 @@ export class AnimationController {
     audioManager,
     eraCursor,
     onEraChange,
-    onProgressChange
+    onProgressChange,
+    onHudCompactChange
   }) {
     this.pixelWorld = pixelWorld;
     this.sceneManager = sceneManager;
@@ -21,31 +22,275 @@ export class AnimationController {
     this.cursor = eraCursor;
     this.onEraChange = onEraChange;
     this.onProgressChange = onProgressChange;
+    this.onHudCompactChange = onHudCompactChange;
 
     this.lenis = null;
     this.currentEra = 'opening';
     this.clockStart = performance.now();
     this.lastFrame = performance.now();
+    this._wheelBucket = 34;
+    this._wheelLastTime = performance.now();
+    this._heldArrowDir = 0;
+    this._freeScrollStartY = Infinity;
+    this._lastHudCompact = null;
   }
 
   init() {
     this._initLenis();
     this._initSectionTriggers();
+    this._cacheChapterAnchors();
+    this._initKeyboardScroll();
+    this._syncTimelineCursor();
     this._startMainLoop();
+  }
+
+  _isNormalScrollRegion() {
+    return window.scrollY >= this._freeScrollStartY;
   }
 
   _initLenis() {
     this.lenis = new Lenis({
-      lerp: 0.072,
+      lerp: 0.052,
       smoothWheel: !this.perf.reducedMotion,
-      wheelMultiplier: 0.88,
-      touchMultiplier: 1.25
+      wheelMultiplier: 1.0,
+      touchMultiplier: 1.0,
+      virtualScroll: (data) => {
+        if (data.event?.type === 'wheel') {
+          if (this._isNormalScrollRegion()) {
+            this.lenis.options.lerp = 0.11;
+            return true;
+          }
+          this.lenis.options.lerp = 0.052;
+          data.deltaY *= 0.56;
+
+          const now = performance.now();
+          const dtSec = Math.min(0.18, Math.max(0.002, (now - this._wheelLastTime) / 1000));
+          this._wheelLastTime = now;
+
+          // Precision trackpads fire rapid sub-64px micro bursts; gently soften before speed limiting
+          const rawAbs = Math.abs(data.event.deltaY);
+          if (data.event.deltaMode === 0 && rawAbs < 64) {
+            data.deltaY *= 0.65;
+          }
+
+          // Strict leaky-bucket speed ceiling so fast trackpad flicks or spinning mouse wheels
+          // still travel cleanly at the same smooth default scroll speed
+          const maxCruisePxPerSec = Math.max(310, window.innerHeight * 0.38);
+          this._wheelBucket = Math.min(34, this._wheelBucket + dtSec * maxCruisePxPerSec);
+          const allowed = Math.min(Math.abs(data.deltaY), this._wheelBucket);
+          this._wheelBucket -= allowed;
+          data.deltaY = Math.sign(data.deltaY) * allowed;
+
+          // Lead-ahead cap prevents momentum inertia tails from stacking targetScroll pages ahead
+          if (this.lenis) {
+            const maxLead = 120;
+            const projectedLead = (this.lenis.targetScroll + data.deltaY) - this.lenis.animatedScroll;
+            if (Math.abs(projectedLead) > maxLead) {
+              const clampedTarget = this.lenis.animatedScroll + Math.sign(projectedLead) * maxLead;
+              data.deltaY = clampedTarget - this.lenis.targetScroll;
+            }
+          }
+
+          if (Math.abs(data.deltaY) < 0.05) {
+            return false;
+          }
+        }
+        return true;
+      }
     });
 
     this.lenis.on('scroll', () => {
       ScrollTrigger.update();
       this.sceneManager.setScrollVelocity(this.lenis.velocity || 0);
+      this._syncTimelineCursor();
     });
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!this.lenis || this.perf.reducedMotion || !this.lenis.isScrolling) {
+          ScrollTrigger.update();
+          this._syncTimelineCursor();
+        }
+      },
+      { passive: true }
+    );
+
+    ScrollTrigger.addEventListener('refresh', () => {
+      this._cacheChapterAnchors();
+      this._syncTimelineCursor();
+    });
+  }
+
+  _cacheChapterAnchors() {
+    const sections = Array.from(document.querySelectorAll('.story-section[data-chapter-id]'));
+    this._chapterCenters = sections.map((sec) => {
+      const rect = sec.getBoundingClientRect();
+      return rect.top + window.scrollY + rect.height * 0.5;
+    });
+
+    const thenVsNow = document.getElementById('then-vs-now');
+    if (thenVsNow) {
+      const rect = thenVsNow.getBoundingClientRect();
+      this._freeScrollStartY = Math.max(0, rect.top + window.scrollY - window.innerHeight * 0.6);
+    } else {
+      this._freeScrollStartY = Infinity;
+    }
+  }
+
+  _syncTimelineCursor() {
+    if (!this._chapterCenters || !this._chapterCenters.length || !this.sceneManager.setTimelineCursor) {
+      return;
+    }
+    const centers = this._chapterCenters;
+    const scrollPos = this.lenis && !this.perf.reducedMotion && this.lenis.isScrolling
+      ? this.lenis.scroll
+      : window.scrollY;
+    const viewCenter = scrollPos + window.innerHeight * 0.5;
+    const avgSpan = centers.length > 1
+      ? (centers[centers.length - 1] - centers[0]) / (centers.length - 1)
+      : window.innerHeight * 1.2;
+
+    let cursor = 0;
+    if (viewCenter <= centers[0]) {
+      cursor = (viewCenter - centers[0]) / Math.max(1, avgSpan);
+    } else if (viewCenter >= centers[centers.length - 1]) {
+      cursor = (centers.length - 1) + (viewCenter - centers[centers.length - 1]) / Math.max(1, avgSpan);
+    } else {
+      for (let i = 0; i < centers.length - 1; i++) {
+        if (viewCenter >= centers[i] && viewCenter <= centers[i + 1]) {
+          const span = Math.max(1, centers[i + 1] - centers[i]);
+          cursor = i + (viewCenter - centers[i]) / span;
+          break;
+        }
+      }
+    }
+    this.sceneManager.setTimelineCursor(cursor);
+
+    const compact = scrollPos > 80 && scrollPos < this._freeScrollStartY;
+    if (this._lastHudCompact !== compact) {
+      this._lastHudCompact = compact;
+      if (this.onHudCompactChange) {
+        this.onHudCompactChange(compact);
+      }
+    }
+  }
+
+  _isKeyboardScrollBlocked() {
+    const active = document.activeElement;
+    if (
+      active &&
+      (active.matches('input, textarea, select, [contenteditable], [role="slider"], .comparison-slider') ||
+        active.closest('.info-panel, .credits-dialog'))
+    ) {
+      return true;
+    }
+
+    const infoPanel = document.getElementById('info-panel');
+    const creditsModal = document.getElementById('credits-modal');
+    return Boolean(
+      (infoPanel && !infoPanel.classList.contains('hidden')) ||
+        (creditsModal && !creditsModal.classList.contains('hidden'))
+    );
+  }
+
+  _initKeyboardScroll() {
+    this._heldArrowDir = 0;
+
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const key = e.key;
+      if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'PageDown' && key !== 'PageUp') {
+        return;
+      }
+      if (this._isKeyboardScrollBlocked()) {
+        this._heldArrowDir = 0;
+        return;
+      }
+
+      e.preventDefault();
+
+      if (key === 'ArrowDown' || key === 'ArrowUp') {
+        const dir = key === 'ArrowDown' ? 1 : -1;
+        // Ignore OS key-repeat events so holding the arrow key uses frame-rate smooth speed below
+        if (e.repeat) {
+          this._heldArrowDir = dir;
+          return;
+        }
+        this._heldArrowDir = dir;
+        const maxScroll = Math.max(
+          0,
+          this.lenis?.limit ?? (document.documentElement.scrollHeight - window.innerHeight)
+        );
+        const cur = this.lenis ? (this.lenis.targetScroll ?? this.lenis.scroll) : window.scrollY;
+        const tapStep = this._isNormalScrollRegion() ? 170 : 85;
+        const nextY = Math.max(0, Math.min(maxScroll, cur + dir * tapStep));
+        if (this.lenis && !this.perf.reducedMotion) {
+          this.lenis.scrollTo(nextY, { programmatic: false, lerp: this._isNormalScrollRegion() ? 0.12 : 0.065 });
+        } else {
+          window.scrollTo({ top: nextY, behavior: 'auto' });
+        }
+        return;
+      }
+
+      // PageDown / PageUp smooth jump
+      const maxScroll = Math.max(
+        0,
+        this.lenis?.limit ?? (document.documentElement.scrollHeight - window.innerHeight)
+      );
+      const cur = this.lenis ? (this.lenis.targetScroll ?? this.lenis.scroll) : window.scrollY;
+      const dir = key === 'PageDown' ? 1 : -1;
+      const stepPx = Math.round(window.innerHeight * 0.68);
+      const nextY = Math.max(0, Math.min(maxScroll, cur + dir * stepPx));
+      if (this.lenis && !this.perf.reducedMotion) {
+        this.lenis.scrollTo(nextY, { programmatic: false, lerp: 0.065 });
+      } else {
+        window.scrollTo({ top: nextY, behavior: 'auto' });
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowDown' && this._heldArrowDir > 0) this._heldArrowDir = 0;
+      if (e.key === 'ArrowUp' && this._heldArrowDir < 0) this._heldArrowDir = 0;
+    });
+
+    window.addEventListener('blur', () => {
+      this._heldArrowDir = 0;
+    });
+  }
+
+  _tickHeldKeyboardScroll(dt) {
+    if (!this._heldArrowDir) return;
+    if (this._isKeyboardScrollBlocked()) {
+      this._heldArrowDir = 0;
+      return;
+    }
+
+    const maxScroll = Math.max(
+      0,
+      this.lenis?.limit ?? (document.documentElement.scrollHeight - window.innerHeight)
+    );
+    const inNormalRegion = this._isNormalScrollRegion();
+    const cruisePxPerSec = inNormalRegion
+      ? Math.max(960, window.innerHeight * 1.15)
+      : Math.max(300, window.innerHeight * 0.35);
+
+    if (this.lenis && !this.perf.reducedMotion) {
+      const curTarget = this.lenis.targetScroll ?? this.lenis.animatedScroll ?? window.scrollY;
+      let nextY = curTarget + this._heldArrowDir * cruisePxPerSec * dt;
+      // Keep lead tightly capped in 3D era chapters; allow brisker responsiveness below
+      const maxLead = inNormalRegion ? 260 : 110;
+      const lead = nextY - this.lenis.animatedScroll;
+      if (Math.abs(lead) > maxLead) {
+        nextY = this.lenis.animatedScroll + Math.sign(lead) * maxLead;
+      }
+      nextY = Math.max(0, Math.min(maxScroll, nextY));
+      this.lenis.scrollTo(nextY, { programmatic: false, lerp: inNormalRegion ? 0.12 : 0.068 });
+    } else {
+      const nextY = Math.max(0, Math.min(maxScroll, window.scrollY + this._heldArrowDir * cruisePxPerSec * dt));
+      window.scrollTo({ top: nextY, behavior: 'auto' });
+    }
   }
 
   _initSectionTriggers() {
@@ -87,8 +332,8 @@ export class AnimationController {
 
       ScrollTrigger.create({
         trigger: sec,
-        start: 'top 62%',
-        end: 'bottom 38%',
+        start: 'top 46%',
+        end: 'bottom 46%',
         onEnter: () => this._activateSection(era, chapterId, chapterIndex),
         onEnterBack: () => this._activateSection(era, chapterId, chapterIndex)
       });
@@ -124,17 +369,37 @@ export class AnimationController {
       }
     });
 
-    // Fade WebGL gracefully during final comparison/quiz/credits sections
+    // Grand Finale Launch transition from Chapter 07 Stardrive into Interactive Evolution Lab
     ScrollTrigger.create({
       trigger: '#then-vs-now',
-      start: 'top 75%',
-      end: 'top 25%',
+      start: 'top 72%',
+      end: 'top 14%',
       scrub: true,
       onUpdate: (self) => {
         const p = self.progress;
         this.sceneManager.setOpacity(1 - p * 0.82);
       }
     });
+
+    const tvnCard = document.querySelector('#then-vs-now .feature-container');
+    if (tvnCard && !this.perf.reducedMotion) {
+      gsap.fromTo(
+        tvnCard,
+        { y: 58, scale: 0.93, opacity: 0.2 },
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: '#then-vs-now',
+            start: 'top 86%',
+            end: 'top 34%',
+            scrub: 0.7
+          }
+        }
+      );
+    }
   }
 
   _activateSection(era, chapterId, chapterIndex) {
@@ -148,7 +413,9 @@ export class AnimationController {
         this.sceneManager.setOpacity(0);
       } else {
         this.pixelWorld.setOpacity(0);
-        this.sceneManager.setOpacity(chapterIndex >= 8 ? 0.18 : 1);
+        if (chapterIndex < 8) {
+          this.sceneManager.setOpacity(1);
+        }
       }
     }
 
@@ -188,19 +455,21 @@ export class AnimationController {
   _startMainLoop() {
     const tick = () => {
       const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - this.lastFrame) / 1000));
+      const elapsed = (now - this.clockStart) / 1000;
+      this.lastFrame = now;
+
+      if (!this.perf.isTabHidden) {
+        this._tickHeldKeyboardScroll(dt);
+      }
 
       if (this.lenis && !this.perf.reducedMotion) {
         this.lenis.raf(now);
       }
 
       if (this.perf.isTabHidden) {
-        this.lastFrame = now;
         return;
       }
-
-      const dt = Math.min(0.05, Math.max(0.001, (now - this.lastFrame) / 1000));
-      const elapsed = (now - this.clockStart) / 1000;
-      this.lastFrame = now;
 
       this.perf.recordFrame(now);
       this.pixelWorld.reducedMotion = this.perf.reducedMotion;

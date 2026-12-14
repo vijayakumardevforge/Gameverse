@@ -3,6 +3,7 @@ import {
   tagInteractable,
   enhanceMaterialsForRealism,
   placeOnSurface,
+  attachContactShadow,
   createPedestal,
   createParticleField,
   animateParticleField,
@@ -27,6 +28,7 @@ export async function createBeginningScene({ assetLoader, qualityPreset, chapter
   oscGroup.rotation.y = 0.28;
   tagInteractable(oscGroup, { ...chapterData.interactiveObjects[0], chapterId: chapterData.id });
   stage.add(oscGroup);
+  attachContactShadow(oscGroup, stage, 0.017, 0.68);
 
   // Poly Haven CC0 1K PBR Models: Analog Lab Instrument + Articulated Lamp + Multimeter
   const [instModel, lampModel, meterModel] = await Promise.all([
@@ -69,6 +71,9 @@ export async function createBeginningScene({ assetLoader, qualityPreset, chapter
 
   tagInteractable(rightCluster, { ...chapterData.interactiveObjects[1], chapterId: chapterData.id });
   stage.add(rightCluster);
+  if (instModel) attachContactShadow(instModel, rightCluster, 0.004, 0.6);
+  if (meterModel) attachContactShadow(meterModel, rightCluster, 0.004, 0.58);
+  if (lampModel) attachContactShadow(lampModel, rightCluster, 0.004, 0.56);
 
   const pCount = Math.round(130 * qualityPreset.particleScale);
   const particles = createParticleField(pCount, 0x4ade80, 4.8, 0.048);

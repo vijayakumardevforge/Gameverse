@@ -3,6 +3,7 @@ import {
   tagInteractable,
   enhanceMaterialsForRealism,
   placeOnSurface,
+  attachContactShadow,
   createPedestal,
   createParticleField,
   animateParticleField,
@@ -58,6 +59,7 @@ export async function createRevolutionScene({ assetLoader, qualityPreset, chapte
   psConsole.position.set(-0.08, 0, -0.12);
   psConsole.rotation.y = 0.28;
   consoleCluster.add(psConsole);
+  attachContactShadow(psConsole, consoleCluster, 0.004, 0.65);
 
   const dualGamepad = buildDualAnalogGamepad();
   dualGamepad.position.set(0.68, 0, 0.62);
@@ -65,6 +67,7 @@ export async function createRevolutionScene({ assetLoader, qualityPreset, chapte
   dualGamepad.rotation.x = 0.14;
   placeOnSurface(dualGamepad, 0);
   consoleCluster.add(dualGamepad);
+  attachContactShadow(dualGamepad, consoleCluster, 0.004, 0.56);
 
   // Floating Iridescent Spinning CD-ROM Optical Disc showcase
   const cdDisc = new THREE.Mesh(
@@ -99,6 +102,7 @@ export async function createRevolutionScene({ assetLoader, qualityPreset, chapte
     laptopModel.rotation.y = -0.44;
     placeOnSurface(laptopModel, 0.015);
     stage.add(laptopModel);
+    attachContactShadow(laptopModel, stage, 0.017, 0.62);
   }
 
   // CENTERPIECE: PIXEL-TO-3D MORPH VOXEL CLOUD -> FACETED SAPPHIRE CRYSTAL

@@ -96,24 +96,38 @@ export class AssetLoader {
   }
 
   normalizeAndCenter(object, targetMaxSize = 1.6) {
-    const box = new THREE.Box3().setFromObject(object);
+    // Wrap children inside an internal pivot so object.position/rotation stay centered at true (0,0,0)
+    let pivot = object.children.find((c) => c.userData?._normalizePivot);
+    if (!pivot) {
+      pivot = new THREE.Group();
+      pivot.userData._normalizePivot = true;
+      while (object.children.length > 0) {
+        pivot.add(object.children[0]);
+      }
+      object.add(pivot);
+    }
+
+    pivot.position.set(0, 0, 0);
+    pivot.scale.set(1, 1, 1);
+    object.updateMatrixWorld(true);
+
+    const box = new THREE.Box3().setFromObject(pivot);
     if (box.isEmpty()) return object;
     const size = new THREE.Vector3();
-    const center = new THREE.Vector3();
     box.getSize(size);
-    box.getCenter(center);
 
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
     const scale = targetMaxSize / maxDim;
-    object.scale.multiplyScalar(scale);
+    pivot.scale.multiplyScalar(scale);
 
-    // Recompute bounds after scaling so resting Y=0 sits cleanly on pedestals
-    const scaledBox = new THREE.Box3().setFromObject(object);
+    // Recompute bounds after scaling so resting Y=0 sits cleanly on pedestals at true center
+    pivot.updateMatrixWorld(true);
+    const scaledBox = new THREE.Box3().setFromObject(pivot);
     const scaledCenter = new THREE.Vector3();
     scaledBox.getCenter(scaledCenter);
-    object.position.x -= scaledCenter.x;
-    object.position.z -= scaledCenter.z;
-    object.position.y -= scaledBox.min.y;
+    pivot.position.x -= scaledCenter.x;
+    pivot.position.z -= scaledCenter.z;
+    pivot.position.y -= scaledBox.min.y;
     return object;
   }
 

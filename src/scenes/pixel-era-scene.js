@@ -4,6 +4,7 @@ import {
   tagInteractable,
   enhanceMaterialsForRealism,
   placeOnSurface,
+  attachContactShadow,
   createPedestal,
   createParticleField,
   animateParticleField,
@@ -53,6 +54,7 @@ export async function createPixelEraScene({ assetLoader, qualityPreset, chapterD
     tvModel.rotation.y = -0.32;
     placeOnSurface(tvModel, 0);
     retroCluster.add(tvModel);
+    attachContactShadow(tvModel, retroCluster, 0.004, 0.64);
   }
   if (boomboxModel) {
     enhanceMaterialsForRealism(boomboxModel, 1.15);
@@ -61,6 +63,7 @@ export async function createPixelEraScene({ assetLoader, qualityPreset, chapterD
     boomboxModel.rotation.y = 0.36;
     placeOnSurface(boomboxModel, 0);
     retroCluster.add(boomboxModel);
+    attachContactShadow(boomboxModel, retroCluster, 0.004, 0.62);
   }
   tagInteractable(retroCluster, { ...chapterData.interactiveObjects[1], chapterId: chapterData.id });
   stage.add(retroCluster);

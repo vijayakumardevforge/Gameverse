@@ -35,6 +35,19 @@ html {
   font-size: 16px;
 }
 
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 body {
   margin: 0;
   padding: 0;
@@ -217,7 +230,7 @@ body {
   background: rgba(8, 9, 28, 0.72);
   backdrop-filter: blur(8px);
   border-bottom: 2px solid rgba(255, 255, 255, 0.14);
-  transition: border-color 0.45s ease, background-color 0.45s ease;
+  transition: border-color 0.36s ease, background-color 0.36s ease, backdrop-filter 0.36s ease;
 }
 
 .hud-brand {
@@ -230,6 +243,7 @@ body {
   font-size: 0.9rem;
   letter-spacing: 0.06em;
   flex-shrink: 0;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hud-brand-mark {
@@ -242,6 +256,9 @@ body {
 }
 
 .hud-era-readout {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -249,6 +266,16 @@ body {
   font-size: 0.85rem;
   color: var(--era-text);
   white-space: nowrap;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--era-radius);
+  background: transparent;
+  transition:
+    padding 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.34s ease,
+    border-color 0.34s ease,
+    box-shadow 0.34s ease,
+    backdrop-filter 0.34s ease;
 }
 
 .hud-era-year {
@@ -264,6 +291,31 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Compact auto-hide state during 3D timeline scrolling (full bar shows on top-edge hover or after Future ends) */
+.top-hud.is-compact:not(.is-revealed) {
+  background: transparent;
+  backdrop-filter: blur(0px);
+  border-bottom-color: transparent;
+  pointer-events: none;
+}
+
+.top-hud.is-compact:not(.is-revealed) .hud-brand,
+.top-hud.is-compact:not(.is-revealed) .hud-controls {
+  opacity: 0;
+  transform: translateY(-16px);
+  pointer-events: none;
+}
+
+.top-hud.is-compact:not(.is-revealed) .hud-era-readout {
+  pointer-events: auto;
+  padding: 7px 18px;
+  background: rgba(8, 9, 28, 0.72);
+  border-color: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
 }
 
 .hud-discovery-pill {
@@ -1491,6 +1543,12 @@ body {
   .hud-discovery-pill,
   .hud-era-readout {
     display: none;
+  }
+
+  .top-hud.is-compact:not(.is-revealed) .hud-era-readout {
+    display: inline-flex;
+    font-size: 0.72rem;
+    padding: 5px 12px;
   }
 
   .hud-brand {

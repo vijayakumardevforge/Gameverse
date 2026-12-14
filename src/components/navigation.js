@@ -34,6 +34,10 @@ export class NavigationHUD {
     this.qualityPopover = document.getElementById('quality-popover');
     this.motionToggle = document.getElementById('reduced-motion-toggle');
     this.perfReadout = document.getElementById('perf-readout');
+    this.topHud = document.getElementById('top-hud');
+
+    this.isCompact = false;
+    this.isTopHover = false;
 
     this._init();
   }
@@ -68,15 +72,19 @@ export class NavigationHUD {
         const isOpen = !this.qualityPopover.classList.contains('hidden');
         this.qualityPopover.classList.toggle('hidden', isOpen);
         this.qualityBtn.setAttribute('aria-expanded', String(!isOpen));
+        this._syncHudVisibility();
       });
 
       document.addEventListener('click', (e) => {
         if (!this.qualityPopover.contains(e.target) && e.target !== this.qualityBtn) {
           this.qualityPopover.classList.add('hidden');
           this.qualityBtn.setAttribute('aria-expanded', 'false');
+          this._syncHudVisibility();
         }
       });
     }
+
+    this._bindHudAutoHide();
 
     this._syncQualityButtons();
     document.querySelectorAll('[data-quality-mode]').forEach((btn) => {
@@ -95,6 +103,70 @@ export class NavigationHUD {
     document.querySelectorAll('[data-quality-mode]').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.qualityMode === preset.id);
     });
+  }
+
+  _bindHudAutoHide() {
+    if (!this.topHud) return;
+
+    document.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType === 'touch') return;
+        const enterZone = e.clientY <= 74;
+        const exitZone = e.clientY > 114 && !this.topHud.matches(':hover');
+        if (!this.isTopHover && enterZone) {
+          this.isTopHover = true;
+          this._syncHudVisibility();
+        } else if (this.isTopHover && exitZone) {
+          this.isTopHover = false;
+          this._syncHudVisibility();
+        }
+      },
+      { passive: true }
+    );
+
+    this.topHud.addEventListener('mouseenter', () => {
+      if (!this.isTopHover) {
+        this.isTopHover = true;
+        this._syncHudVisibility();
+      }
+    });
+
+    this.topHud.addEventListener('mouseleave', (e) => {
+      if (e.clientY > 80 && this.isTopHover) {
+        this.isTopHover = false;
+        this._syncHudVisibility();
+      }
+    });
+
+    this.topHud.addEventListener('focusin', () => this._syncHudVisibility());
+    this.topHud.addEventListener('focusout', () => {
+      requestAnimationFrame(() => this._syncHudVisibility());
+    });
+
+    window.addEventListener('blur', () => {
+      if (this.isTopHover) {
+        this.isTopHover = false;
+        this._syncHudVisibility();
+      }
+    });
+  }
+
+  setCompactMode(isCompact) {
+    const next = Boolean(isCompact);
+    if (this.isCompact === next) return;
+    this.isCompact = next;
+    this._syncHudVisibility();
+  }
+
+  _syncHudVisibility() {
+    if (!this.topHud) return;
+    const popoverOpen = Boolean(this.qualityPopover && !this.qualityPopover.classList.contains('hidden'));
+    const hasFocus = this.topHud.matches(':focus-within');
+    const revealed = this.isTopHover || popoverOpen || hasFocus;
+
+    this.topHud.classList.toggle('is-compact', this.isCompact);
+    this.topHud.classList.toggle('is-revealed', this.isCompact && revealed);
   }
 
   updateEra(yearText, titleText) {

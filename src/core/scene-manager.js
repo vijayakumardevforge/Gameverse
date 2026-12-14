@@ -128,32 +128,41 @@ const CHAPTER_CAMERA_POSES = {
 // Distinct arrival & departure motion profiles per chapter — pure GPU transform choreography
 const CHAPTER_TRANSITION_PROFILES = {
   beginning: {
-    enter: (u) => ({ dx: 0, dy: (1 - u) * 0.25, dz: 0, sx: 1 + (1 - u) * 0.28, sy: 0.04 + u * 0.96, sz: 0.45 + u * 0.55, rx: 0, ry: 0, rz: 0 }),
-    exit: (u) => ({ dx: 0, dy: u * 0.3, dz: 0, sx: 1 + u * 0.32, sy: Math.max(0.03, 1 - u * 0.97), sz: Math.max(0.15, 1 - u * 0.85), rx: 0, ry: 0, rz: 0 })
+    // Rises spinning gently from beneath glowing cathode rings without squashing geometry
+    enter: (u) => ({ dx: 0, dy: (1 - u) * -2.6, dz: (1 - u) * -1.8, sx: 0.06 + u * 0.94, sy: 0.06 + u * 0.94, sz: 0.06 + u * 0.94, rx: (1 - u) * 0.16, ry: (1 - u) * 0.72, rz: 0 }),
+    exit: (u) => ({ dx: 0, dy: u * 0.3, dz: 0, sx: 1, sy: 1, sz: 1, rx: 0, ry: 0, rz: 0 })
   },
   arcade: {
-    enter: (u) => ({ dx: 0, dy: (1 - u) * -2.2, dz: 0, sx: 0.75 + u * 0.25, sy: 0.75 + u * 0.25, sz: 0.75 + u * 0.25, rx: (1 - u) * 0.25, ry: (1 - u) * 0.32, rz: 0 }),
+    // Warps smoothly forward from tiny neon pinpoint down the synthwave grid portal
+    enter: (u) => ({ dx: (1 - u) * -0.45, dy: (1 - u) * -0.95, dz: (1 - u) * -14.5, sx: 0.05 + u * 0.95, sy: 0.05 + u * 0.95, sz: 0.05 + u * 0.95, rx: (1 - u) * 0.24, ry: (1 - u) * 0.38, rz: 0 }),
     exit: (u) => ({ dx: u * -2.6, dy: u * 0.15, dz: u * -0.7, sx: Math.max(0.08, 1 - u * 0.92), sy: Math.max(0.08, 1 - u * 0.92), sz: Math.max(0.08, 1 - u * 0.92), rx: 0, ry: u * -0.7, rz: u * 0.1 })
   },
   'pixel-era': {
-    enter: (u) => ({ dx: 0, dy: (1 - u) * 2.3, dz: 0, sx: 0.7 + u * 0.3, sy: 0.7 + u * 0.3, sz: 0.7 + u * 0.3, rx: (1 - u) * -0.18, ry: (1 - u) * -0.4, rz: 0 }),
-    exit: (u) => ({ dx: 0, dy: 0, dz: 0, sx: 1 - u * 0.15, sy: 1 - u * 0.15, sz: Math.max(0.04, 1 - u * 0.96), rx: 0, ry: u * 0.48, rz: 0 })
+    // Glides smoothly DOWN from off-screen top (y = +4.05 clears top frustum completely -> zero pop-in)
+    enter: (u) => ({ dx: 0, dy: (1 - u) * 4.5, dz: 0, sx: 0.72 + u * 0.28, sy: 0.72 + u * 0.28, sz: 0.72 + u * 0.28, rx: (1 - u) * -0.18, ry: (1 - u) * -0.4, rz: 0 }),
+    // Smooth centered turntable spin-out shrinking uniformly into the voxel vortex (no Z-squeeze!)
+    exit: (u) => ({ dx: 0, dy: u * -0.3, dz: u * -3.2, sx: Math.max(0.02, 1 - u * 0.98), sy: Math.max(0.02, 1 - u * 0.98), sz: Math.max(0.02, 1 - u * 0.98), rx: 0, ry: u * 0.95, rz: 0 })
   },
   '3d-revolution': {
-    enter: (u) => ({ dx: 0, dy: 0, dz: (1 - u) * 0.7, sx: 0.75 + u * 0.25, sy: 0.75 + u * 0.25, sz: 0.05 + u * 0.95, rx: (1 - u) * -0.25, ry: (1 - u) * -0.85, rz: 0 }),
-    exit: (u) => ({ dx: u * 0.45, dy: u * 0.22, dz: u * -1.1, sx: Math.max(0.06, 1 - u * 0.94), sy: Math.max(0.06, 1 - u * 0.94), sz: Math.max(0.06, 1 - u * 0.94), rx: 0, ry: u * 1.1, rz: 0 })
+    // Clean 3D orbital emergence from voxel vortex without flat Z-squeezing
+    enter: (u) => ({ dx: 0, dy: (1 - u) * 0.2, dz: (1 - u) * -4.2, sx: 0.04 + u * 0.96, sy: 0.04 + u * 0.96, sz: 0.04 + u * 0.96, rx: (1 - u) * -0.22, ry: (1 - u) * -0.95, rz: 0 }),
+    exit: (u) => ({ dx: u * -1.45, dy: u * 0.25, dz: u * -11.5, sx: Math.max(0.02, 1 - u * 0.98), sy: Math.max(0.02, 1 - u * 0.98), sz: Math.max(0.02, 1 - u * 0.98), rx: 0, ry: u * 1.2, rz: 0 })
   },
   'online-era': {
-    enter: (u) => ({ dx: (1 - u) * 2.6, dy: 0, dz: (1 - u) * -0.5, sx: 0.45 + u * 0.55, sy: 0.45 + u * 0.55, sz: 0.45 + u * 0.55, rx: 0, ry: (1 - u) * 0.58, rz: 0 }),
-    exit: (u) => ({ dx: 0, dy: u * -2.0, dz: 0, sx: Math.max(0.06, 1 - u * 0.94), sy: Math.max(0.06, 1 - u * 0.94), sz: Math.max(0.06, 1 - u * 0.94), rx: u * 0.22, ry: u * -0.8, rz: 0 })
+    // Grows smoothly from 0.02 pinpoint in right-rear deep space (zero sudden mid-air pop)
+    enter: (u) => ({ dx: (1 - u) * 2.2, dy: (1 - u) * -0.35, dz: (1 - u) * -9.5, sx: 0.02 + u * 0.98, sy: 0.02 + u * 0.98, sz: 0.02 + u * 0.98, rx: 0, ry: (1 - u) * 1.05, rz: 0 }),
+    exit: (u) => ({ dx: u * u * -3.2, dy: u * -0.45, dz: u * -3.5, sx: Math.max(0.02, 1 - u * 0.98), sy: Math.max(0.02, 1 - u * 0.98), sz: Math.max(0.02, 1 - u * 0.98), rx: 0, ry: u * -0.55, rz: 0 })
   },
   'modern-era': {
-    enter: (u) => ({ dx: (1 - u) * -2.0, dy: (1 - u) * 0.35, dz: (1 - u) * 0.6, sx: 0.55 + u * 0.45, sy: 0.55 + u * 0.45, sz: 0.55 + u * 0.45, rx: 0, ry: (1 - u) * 0.95, rz: 0 }),
-    exit: (u) => ({ dx: 0, dy: u * 1.9, dz: 0, sx: Math.max(0.06, 1 - u * 0.94), sy: Math.max(0.06, 1 - u * 0.94), sz: Math.max(0.06, 1 - u * 0.94), rx: 0, ry: u * 0.65, rz: 0 })
+    // Smoothly zooms & scales from 0.02 tiny seed out of bokeh horizon (never pops in at 58% scale)
+    enter: (u) => ({ dx: (1 - u) * 0.85, dy: (1 - u) * 0.2, dz: (1 - u) * -10.5, sx: 0.02 + u * 0.98, sy: 0.02 + u * 0.98, sz: 0.02 + u * 0.98, rx: (1 - u) * -0.1, ry: (1 - u) * -0.82, rz: 0 }),
+    exit: (u) => ({ dx: 0, dy: u * 1.05, dz: u * -6.5, sx: Math.max(0.02, 1 - u * 0.98), sy: Math.max(0.02, 1 - u * 0.98), sz: Math.max(0.02, 1 - u * 0.98), rx: u * -0.12, ry: u * 1.05, rz: 0 })
   },
   future: {
-    enter: (u) => ({ dx: 0, dy: (1 - u) * 0.35, dz: 0, sx: 0.06 + u * 0.94, sy: 0.06 + u * 0.94, sz: 0.06 + u * 0.94, rx: 0, ry: (1 - u) * -2.2, rz: (1 - u) * 0.4 }),
-    exit: (u) => ({ dx: 0, dy: u * 0.85, dz: u * -1.4, sx: Math.max(0.06, 1 - u * 0.94), sy: Math.max(0.06, 1 - u * 0.94), sz: Math.max(0.06, 1 - u * 0.94), rx: 0, ry: u * 0.95, rz: 0 })
+    // Materializes seamlessly from 0.02 point inside Fresnel quantum helix
+    enter: (u) => ({ dx: 0, dy: (1 - u) * -0.45, dz: (1 - u) * -6.8, sx: 0.02 + u * 0.98, sy: 0.02 + u * 0.98, sz: 0.02 + u * 0.98, rx: 0, ry: (1 - u) * -2.1, rz: (1 - u) * 0.25 }),
+    // Cinema Stardrive hyper-warp cosmic ascension launch past Chapter 07 into Evolution Lab
+    exit: (u) => ({ dx: 0, dy: u * 2.4, dz: u * u * -18.5, sx: Math.max(0.05, 1 - u * 0.95), sy: Math.max(0.05, 1 - u * 0.95), sz: Math.max(0.05, 1 - u * 0.95), rx: u * -0.16, ry: u * 2.6, rz: 0 })
   }
 };
 
@@ -189,10 +198,13 @@ export class SceneManager {
     this.loadedChapters = new Map();
     this.loadingPromises = new Map();
     this.chapterScrollMap = new Map();
+    this.chapterIndexMap = new Map(this.chapters.map((c, idx) => [c.id, idx]));
     this.activeChapterId = null;
+    this.timelineCursor = -1;
     this.chapterProgress = 0.5;
     this.smoothProgress = 0.5;
     this.scrollVelocity = 0;
+    this.smoothVelDollyZ = 0;
     this.lastScrollAt = 0;
     this.isFocused = false;
     this.opacity = 0;
@@ -247,15 +259,16 @@ export class SceneManager {
    * never changes light uniform counts and never triggers mid-scroll shader recompilation.
    */
   _initGlobalLightingRig() {
-    this.hemiLight = new THREE.HemisphereLight(0x60a5fa, 0x050814, 1.35);
-    this.keyLight = new THREE.DirectionalLight(0xf8fafc, 2.35);
+    // Studio-sculpted lighting contrast: crisp key, cyan-violet rim separation, rich shadow depth
+    this.hemiLight = new THREE.HemisphereLight(0x60a5fa, 0x050814, 1.08);
+    this.keyLight = new THREE.DirectionalLight(0xf8fafc, 2.75);
     this.keyLight.position.set(2.4, 4.0, 3.6);
 
-    this.fillLightA = new THREE.PointLight(0x38bdf8, 5.5, 13, 1.8);
+    this.fillLightA = new THREE.PointLight(0x38bdf8, 5.8, 15, 1.75);
     this.fillLightA.position.set(-1.5, 2.2, 2.6);
 
-    this.fillLightB = new THREE.PointLight(0xa855f7, 4.8, 13, 1.8);
-    this.fillLightB.position.set(2.8, 2.0, 2.2);
+    this.fillLightB = new THREE.PointLight(0xa855f7, 6.8, 16, 1.7);
+    this.fillLightB.position.set(3.2, 2.2, -1.6);
 
     this._targetLightColors = {
       hemiSky: new THREE.Color(0x60a5fa),
@@ -291,14 +304,14 @@ export class SceneManager {
     renderPass.clearAlpha = 0;
     this.composer.addPass(renderPass);
 
-    // Half-res bloom target keeps blur smooth & velvet while reducing GPU blur cost by 75%
+    // Half-res bloom target keeps blur smooth & velvet while threshold targets true emissive accents cleanly
     const bloomW = Math.max(2, Math.floor(w * 0.5));
     const bloomH = Math.max(2, Math.floor(h * 0.5));
     this.bloomPass = new UnrealBloomPass(
       new THREE.Vector2(bloomW, bloomH),
-      preset.id === 'high' ? 0.44 : 0.34,
-      preset.id === 'high' ? 0.6 : 0.52,
-      preset.id === 'high' ? 0.8 : 0.84
+      preset.id === 'high' ? 0.4 : 0.32,
+      preset.id === 'high' ? 0.58 : 0.5,
+      preset.id === 'high' ? 0.92 : 0.96
     );
     this.bloomPass.enabled = preset.id !== 'performance';
     this.composer.addPass(this.bloomPass);
@@ -313,10 +326,13 @@ export class SceneManager {
     const fx = this.transitionFX;
     const prev = fx.group.visible;
     fx.group.visible = true;
-    fx.crtBeam.visible = true;
+    fx.phosphorGroup.visible = true;
+    fx.portalGroup.visible = true;
     fx.vortexMesh.visible = true;
-    fx.streakMesh.visible = true;
-    fx.holoRing.visible = true;
+    fx.fiberParticles.visible = true;
+    fx.bokehSweep.visible = true;
+    fx.quantumGroup.visible = true;
+    fx.finaleGroup.visible = true;
     this.renderer.setRenderTarget(this._warmupTarget);
     this.renderer.render(this.scene, this.camera);
     this.renderer.setRenderTarget(null);
@@ -497,9 +513,9 @@ export class SceneManager {
     }
     if (this.bloomPass) {
       this.bloomPass.enabled = preset.id !== 'performance';
-      this.bloomPass.strength = preset.id === 'high' ? 0.44 : 0.34;
-      this.bloomPass.radius = preset.id === 'high' ? 0.6 : 0.52;
-      this.bloomPass.threshold = preset.id === 'high' ? 0.8 : 0.84;
+      this.bloomPass.strength = preset.id === 'high' ? 0.4 : 0.32;
+      this.bloomPass.radius = preset.id === 'high' ? 0.58 : 0.5;
+      this.bloomPass.threshold = preset.id === 'high' ? 0.92 : 0.96;
       this.bloomPass.setSize(Math.max(2, Math.floor(w * 0.5)), Math.max(2, Math.floor(h * 0.5)));
     }
     if (preset.hdr && !this.globalEnvMap) {
@@ -660,6 +676,13 @@ export class SceneManager {
     await this.ensureChapterLoaded(chapterId);
     if (this.activeChapterId !== chapterId) return;
 
+    // Immediately queue the next chapter down the corridor so it renders visibly ahead in -Z
+    const curIdx = this.chapterIndexMap.get(chapterId) ?? 0;
+    const nextChapter = this.chapters[curIdx + 1];
+    if (nextChapter && !this.loadedChapters.has(nextChapter.id)) {
+      this.ensureChapterLoaded(nextChapter.id);
+    }
+
     for (const [id, entry] of this.loadedChapters.entries()) {
       this._applyChapterTransform(id, entry);
     }
@@ -753,8 +776,10 @@ export class SceneManager {
       const pA = this.chapterScrollMap.get(aId) ?? 0;
       const pB = this.chapterScrollMap.get(bId) ?? 0;
 
-      if (pA > 0.62 && pA < 0.89 && pB > 0.06 && pB < 0.36) {
-        const progress = Math.max(0, Math.min(1, (pA - 0.62) / 0.27));
+      const minA = aId === 'beginning' ? 0.56 : 0.62;
+      const minB = aId === 'beginning' ? 0.02 : 0.06;
+      if (pA > minA && pA < 0.89 && pB > minB && pB < 0.38) {
+        const progress = Math.max(0, Math.min(1, (pA - minA) / (0.89 - minA)));
         const bell = Math.sin(progress * Math.PI);
         if (bell > bestIntensity) {
           bestIntensity = bell;
@@ -772,28 +797,85 @@ export class SceneManager {
       bestPair = 'opening->beginning';
     }
 
+    this._finaleIntensity = 0;
+
+    const pFut = this.chapterScrollMap.get('future') ?? 0;
+    if (pFut > 0.56 && pFut < 0.96 && bestIntensity < 0.1) {
+      const progress = Math.max(0, Math.min(1, (pFut - 0.56) / 0.4));
+      bestIntensity = Math.sin(progress * Math.PI) * 0.98;
+      bestProgress = progress;
+      bestPair = 'future->finale';
+      this._finaleIntensity = bestIntensity;
+    }
+
     this.transitionFX.update(bestPair, bestIntensity, bestProgress, this.isMobileViewport);
   }
 
+  setTimelineCursor(cursor) {
+    this.timelineCursor = cursor;
+    for (const [id, entry] of this.loadedChapters.entries()) {
+      this._applyChapterTransform(id, entry);
+    }
+    this._updateTransitionBridge();
+  }
+
   _applyChapterTransform(chapterId, entry) {
+    const idx = this.chapterIndexMap.get(chapterId) ?? 0;
+    const cursor = this.timelineCursor >= -2
+      ? this.timelineCursor
+      : (this.chapterIndexMap.get(this.activeChapterId) ?? 0);
+    const delta = idx - cursor;
+
     let p = this.chapterScrollMap.get(chapterId);
     if (p === undefined) {
       p = chapterId === this.activeChapterId ? 0.5 : 0.0;
     }
 
-    const enter = smoothstep(0.245, 0.395, p);
-    const exit = 1.0 - smoothstep(0.605, 0.755, p);
+    const stage = entry.group.children[0];
+    const mobile = this.isMobileViewport;
+    const baseX = stage ? (stage.userData.baseX ?? (mobile ? 0 : 2.08)) : 2.08;
+    const baseY = stage ? (stage.userData.baseY ?? (mobile ? 0.78 : -0.45)) : -0.45;
+    const baseScale = stage ? (stage.userData.baseScale ?? (mobile ? 0.68 : 0.94)) : 0.94;
+
+    // 1) CHAPTER 01 ("The Beginning") exiting into Chapter 02: close-up Z fly-past past camera lens
+    if (chapterId === 'beginning' && delta < 0 && !this.perf.reducedMotion) {
+      const isVisible = delta >= -0.78;
+      entry.group.visible = isVisible;
+      if (!isVisible) return;
+
+      const weight = delta < -0.42 ? 1.0 - smoothstep(0.42, 0.76, -delta) : 1.0;
+      if (stage) {
+        const pass = smoothstep(0.0, 0.76, -delta);
+        const dz = pass * 6.5;
+        const dx = (mobile ? 1.32 : 2.15) * Math.pow(pass, 1.25);
+        const dy = -0.14 * pass;
+        const scaleMult = 1.0 + pass * 0.08;
+        const gentlePivot = (p - 0.5) * 0.24;
+        stage.position.set(baseX + dx, baseY + dy, dz);
+        stage.scale.setScalar(Math.max(0.02, baseScale * scaleMult));
+        stage.rotation.set(0, pass * 0.22 + gentlePivot, 0);
+      }
+
+      if (Math.abs((entry._lastWeight ?? -1) - weight) > 0.004) {
+        entry._lastWeight = weight;
+        setGroupOpacity(entry.group, weight);
+      }
+      return;
+    }
+
+    // 2) ALL OTHER CHAPTERS & ENTRANCES (tight continuity with zero empty black voids!)
+    const enterStart = chapterId === 'beginning' ? 0.19 : (chapterId === 'arcade' ? 0.245 : 0.22);
+    const enterEnd = chapterId === 'beginning' ? 0.40 : 0.42;
+    const exitStart = chapterId === 'future' ? 0.58 : 0.58;
+    const exitEnd = chapterId === 'future' ? 0.88 : 0.79;
+    const enter = smoothstep(enterStart, enterEnd, p);
+    const exit = 1.0 - smoothstep(exitStart, exitEnd, p);
     const weight = enter * exit;
 
     entry.group.visible = weight > 0.01;
     if (!entry.group.visible) return;
 
-    const stage = entry.group.children[0];
     if (stage) {
-      const baseX = stage.userData.baseX ?? 1.55;
-      const baseY = stage.userData.baseY ?? -0.45;
-      const baseScale = stage.userData.baseScale ?? 1.0;
-
       if (this.perf.reducedMotion) {
         stage.position.set(baseX, baseY, 0);
         stage.scale.setScalar(baseScale);
@@ -806,9 +888,15 @@ export class SceneManager {
         const isEntering = enter < 0.999;
         const isExiting = exit < 0.999;
 
-        let dx = 0, dy = 0, dz = 0;
-        let sx = 1, sy = 1, sz = 1;
-        let rx = 0, ry = 0, rz = 0;
+        let dx = 0;
+        let dy = 0;
+        let dz = 0;
+        let sx = 1;
+        let sy = 1;
+        let sz = 1;
+        let rx = 0;
+        let ry = 0;
+        let rz = 0;
 
         if (isEntering) {
           dx += eIn.dx; dy += eIn.dy; dz += eIn.dz;
@@ -832,7 +920,10 @@ export class SceneManager {
       }
     }
 
-    setGroupOpacity(entry.group, weight);
+    if (Math.abs((entry._lastWeight ?? -1) - weight) > 0.004) {
+      entry._lastWeight = weight;
+      setGroupOpacity(entry.group, weight);
+    }
   }
 
   focusOnObject(objectId) {
@@ -925,22 +1016,33 @@ export class SceneManager {
     }
 
     if (this.tunnelUniforms && !this.perf.reducedMotion) {
-      const speed = 0.55 + Math.min(9, Math.abs(this.scrollVelocity) * 0.16);
+      const warpBoost = (this._finaleIntensity || 0) * 4.8;
+      const speed = 0.55 + Math.min(9, Math.abs(this.scrollVelocity) * 0.16) + warpBoost;
       const dir = this.scrollVelocity < -0.5 ? -1 : 1;
       this._tunnelTravel += dt * speed * dir;
       this.tunnelUniforms.uTravel.value = this._tunnelTravel;
     }
 
+    const targetFov = 42 + (!this.perf.reducedMotion && !this.isFocused ? (this._finaleIntensity || 0) * 5.2 : 0);
+    if (Math.abs(this.camera.fov - targetFov) > 0.02) {
+      this.camera.fov += (targetFov - this.camera.fov) * Math.min(1, dt * 6);
+      this.camera.updateProjectionMatrix();
+    }
+
     const px = !this.perf.reducedMotion && !this.isFocused && this.pointer.x > -2 ? this.pointer.x * 0.24 : 0;
     const py = !this.perf.reducedMotion && !this.isFocused && this.pointer.y > -2 ? this.pointer.y * 0.12 : 0;
-    const scrollArcX = !this.perf.reducedMotion && !this.isFocused ? Math.sin((this.smoothProgress - 0.5) * Math.PI) * 0.42 : 0;
-    const scrollDollyZ = !this.perf.reducedMotion && !this.isFocused ? Math.cos((this.smoothProgress - 0.5) * Math.PI) * -0.36 : 0;
-    const breathY = !this.perf.reducedMotion && !this.isFocused ? Math.sin(elapsed * 0.85) * 0.035 : 0;
+    const scrollArcX = !this.perf.reducedMotion && !this.isFocused ? Math.sin((this.smoothProgress - 0.5) * Math.PI) * 0.36 : 0;
+    const scrollDollyZ = !this.perf.reducedMotion && !this.isFocused ? Math.cos((this.smoothProgress - 0.5) * Math.PI) * -0.32 : 0;
+    const targetVelDolly = !this.perf.reducedMotion && !this.isFocused
+      ? Math.max(-0.42, Math.min(0.42, -this.scrollVelocity * 0.018))
+      : 0;
+    this.smoothVelDollyZ += (targetVelDolly - this.smoothVelDollyZ) * Math.min(1, dt * 5.2);
+    const breathY = !this.perf.reducedMotion && !this.isFocused ? Math.sin(elapsed * 0.85) * 0.032 : 0;
 
     this.camera.position.set(
       this.baseCamPos.x + px + scrollArcX,
       this.baseCamPos.y + py + breathY,
-      this.baseCamPos.z + scrollDollyZ
+      this.baseCamPos.z + scrollDollyZ + this.smoothVelDollyZ
     );
     this.camera.lookAt(this.cameraTarget);
 
