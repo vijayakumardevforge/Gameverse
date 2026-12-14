@@ -1,0 +1,25 @@
+GAMEVERSE — Proprietary Source-Available License (All Rights Reserved)
+Copyright (c) 2026 vijayakumardevforge. All Rights Reserved.
+
+1. Scope of Protection
+This license governs the original source code, architecture, custom Three.js procedural 3D hardware models, GLSL shaders, animations, UI design, typography, styling, audio synthesis logic, and documentation created for GAMEVERSE ("the Project").
+
+2. Permitted Viewing Rights
+Public visibility on GitHub is provided solely so visitors, recruiters, reviewers, and fellow developers may READ and INSPECT the source code and experience the project as a showcase/portfolio work.
+
+3. Restrictions (No Unauthorized Copying or Reuse)
+Except for the limited right to view the repository on GitHub, ALL RIGHTS ARE RESERVED by the copyright holder (vijayakumardevforge). Without explicit prior written permission from the copyright holder, you may NOT:
+  a) Copy, reproduce, clone for reuse, or republish substantial portions or the entirety of the original source code, custom 3D builds, shaders, or visual design;
+  b) Modify, adapt, rebrand, or create derivative websites or applications from this Project;
+  c) Distribute, redistribute, host, deploy, sublicense, or sell the Project or any derivative work, whether commercially or non-commercially;
+  d) Remove, obscure, or alter any copyright notice, attribution, or license notice in this repository.
+
+To request licensing, collaboration, or permission for use, contact: vijayakumardevforge via GitHub (https://github.com/vijayakumardevforge/Gameverse).
+
+4. Third-Party Software & Openly Licensed Assets
+This license does NOT restrict rights granted by upstream open-source dependencies or third-party assets bundled with the Project:
+  - Third-party npm dependencies (including Three.js, GSAP, Lenis, Lucide, and Vite) remain licensed under their respective upstream open-source licenses.
+  - Third-party 3D models, PBR textures, and HDRI environments located under public/assets/ remain the copyright of their original creators and are governed by their respective CC0 1.0 and CC-BY 3.0 licenses as detailed in ASSET_CREDITS.md and src/data/asset-manifest.json.
+
+5. Disclaimer of Warranty
+THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THIS SOFTWARE.

@@ -2,6 +2,7 @@
   "name": "gameverse",
   "version": "1.0.0",
   "description": "GAMEVERSE — From Pixels to Reality: An Interactive 3D Journey Through Gaming History",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {
     "dev": "vite",

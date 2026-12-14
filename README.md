@@ -36,3 +36,7 @@ Open `http://localhost:4173` in your browser.
 - [Historical Sources](./docs/HISTORICAL_SOURCES.md)
 - [Performance Report](./docs/PERFORMANCE_REPORT.md)
 - [Test Report](./docs/TEST_REPORT.md)
+
+## License
+© 2026 **vijayakumardevforge** — **All Rights Reserved** ([LICENSE](./LICENSE)).  
+Source code is publicly visible for portfolio inspection and review only; copying, modifying, redistributing, or deploying the original project without written permission is prohibited. Third-party CC0 / CC-BY 3.0 assets retain their respective creator licenses ([ASSET_CREDITS.md](./ASSET_CREDITS.md)).
