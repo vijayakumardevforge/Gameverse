@@ -103,7 +103,9 @@ export class GameverseApp {
       performanceManager: this.perf,
       chapters: this.chapters,
       onObjectHover: (meta, x, y) => this._handleHover(meta, x, y),
-      onObjectSelect: (meta) => this._handleInspectObject(meta)
+      onObjectSelect: (meta) => this._handleInspectObject(meta),
+      onTransitionFrame: (pair, intensity, progress, vel) => this.audio.updateTransition(pair, intensity, progress, vel),
+      onChapterScrollFrame: (chapterId, p, inner, vel) => this.audio.updateChapterMotion(chapterId, p, inner, vel)
     });
 
     this.hud = new NavigationHUD({
@@ -286,7 +288,7 @@ export class GameverseApp {
     const backBtn = document.getElementById('back-to-start-btn');
     if (backBtn) {
       backBtn.addEventListener('click', () => {
-        this.audio.playSfx('blip');
+        this.audio.playSfx('rewind');
         this.animationController.scrollToTarget('#opening');
       });
     }

@@ -34,12 +34,14 @@ export class ComparisonSlider {
           <div class="comp-slider-knob" aria-hidden="true">⇄</div>
         </div>
       </div>
+      <div class="comp-mobile-details" id="comp-mobile-details"></div>
     `;
 
     this.viewport = this.mount.querySelector('#comparison-viewport');
     this.thenPane = this.mount.querySelector('#comp-pane-then');
     this.nowPane = this.mount.querySelector('#comp-pane-now');
     this.handle = this.mount.querySelector('#comp-slider-handle');
+    this.mobileDetails = this.mount.querySelector('#comp-mobile-details');
 
     this.mount.querySelectorAll('[data-comp-idx]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -58,35 +60,45 @@ export class ComparisonSlider {
     this._applySplit(this.percent);
   }
 
+  _renderCopyBlock({ title, desc, specs, bullet }) {
+    return `
+      <h3 class="comp-title">${title}</h3>
+      <p class="comp-desc">${desc}</p>
+      <ul class="comp-specs">
+        ${specs.map((s) => `<li>${bullet} ${s}</li>`).join('')}
+      </ul>
+    `;
+  }
+
   _updateContent() {
     const item = this.comparisons[this.activeIndex];
     if (!item) return;
 
-    this.thenPane.innerHTML = `
-      ${item.thenImage ? `<img class="comp-bg-img" src="${item.thenImage}" alt="${item.thenTitle}" draggable="false" />` : ''}
+    const thenSide = { short: 'THEN', extra: ` // ${item.thenYear}`, label: `THEN // ${item.thenYear}`, title: item.thenTitle, desc: item.thenDesc, specs: item.thenSpecs, image: item.thenImage, bullet: '▸' };
+    const nowSide = { short: 'NOW', extra: ` // ${item.nowYear}`, label: `NOW // ${item.nowYear}`, title: item.nowTitle, desc: item.nowDesc, specs: item.nowSpecs, image: item.nowImage, bullet: '◆' };
+
+    const renderPane = (side) => `
+      ${side.image ? `<img class="comp-bg-img" src="${side.image}" alt="${side.title}" draggable="false" />` : ''}
       <div class="comp-scrim"></div>
-      <span class="comp-era-badge">THEN // ${item.thenYear}</span>
-      <div class="comp-content-box">
-        <h3 class="comp-title">${item.thenTitle}</h3>
-        <p class="comp-desc">${item.thenDesc}</p>
-        <ul class="comp-specs">
-          ${item.thenSpecs.map((s) => `<li>▸ ${s}</li>`).join('')}
-        </ul>
-      </div>
+      <span class="comp-era-badge"><span class="comp-badge-short">${side.short}</span><span class="comp-badge-extra">${side.extra}</span></span>
+      <div class="comp-content-box">${this._renderCopyBlock(side)}</div>
     `;
 
-    this.nowPane.innerHTML = `
-      ${item.nowImage ? `<img class="comp-bg-img" src="${item.nowImage}" alt="${item.nowTitle}" draggable="false" />` : ''}
-      <div class="comp-scrim"></div>
-      <span class="comp-era-badge">NOW // ${item.nowYear}</span>
-      <div class="comp-content-box">
-        <h3 class="comp-title">${item.nowTitle}</h3>
-        <p class="comp-desc">${item.nowDesc}</p>
-        <ul class="comp-specs">
-          ${item.nowSpecs.map((s) => `<li>◆ ${s}</li>`).join('')}
-        </ul>
-      </div>
-    `;
+    this.thenPane.innerHTML = renderPane(thenSide);
+    this.nowPane.innerHTML = renderPane(nowSide);
+
+    if (this.mobileDetails) {
+      this.mobileDetails.innerHTML = `
+        <article class="comp-mobile-card comp-mobile-card--then">
+          <span class="comp-era-badge">${thenSide.label}</span>
+          ${this._renderCopyBlock(thenSide)}
+        </article>
+        <article class="comp-mobile-card comp-mobile-card--now">
+          <span class="comp-era-badge">${nowSide.label}</span>
+          ${this._renderCopyBlock(nowSide)}
+        </article>
+      `;
+    }
   }
 
   _applySplit(pct) {

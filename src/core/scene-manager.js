@@ -26,7 +26,7 @@ const SCENE_BUILDERS = {
 
 const CHAPTER_CAMERA_POSES = {
   beginning: {
-    pos: [0.68, 0.96, 5.4],
+    pos: [0.7, 0.96, 5.4],
     look: [1.5, 0.36, 0],
     fogColor: 0x031008,
     envIntensity: 0.54,
@@ -40,7 +40,7 @@ const CHAPTER_CAMERA_POSES = {
     fillBPos: [2.8, 2.2, -1.6]
   },
   arcade: {
-    pos: [0.75, 1.05, 5.6],
+    pos: [0.7, 1.05, 5.6],
     look: [1.5, 0.45, 0],
     fogColor: 0x130620,
     envIntensity: 0.64,
@@ -54,7 +54,7 @@ const CHAPTER_CAMERA_POSES = {
     fillBPos: [3.4, 2.2, 2.8]
   },
   'pixel-era': {
-    pos: [0.8, 1.02, 5.45],
+    pos: [0.7, 1.02, 5.45],
     look: [1.5, 0.42, 0],
     fogColor: 0x0e183b,
     envIntensity: 0.7,
@@ -68,8 +68,8 @@ const CHAPTER_CAMERA_POSES = {
     fillBPos: [2.8, 2.0, 2.0]
   },
   '3d-revolution': {
-    pos: [0.62, 1.24, 5.5],
-    look: [1.48, 0.46, 0],
+    pos: [0.7, 1.24, 5.5],
+    look: [1.5, 0.46, 0],
     fogColor: 0x0b1224,
     envIntensity: 0.74,
     hemiSky: 0x818cf8,
@@ -82,8 +82,8 @@ const CHAPTER_CAMERA_POSES = {
     fillBPos: [3.0, 2.4, -0.8]
   },
   'online-era': {
-    pos: [0.72, 1.14, 5.6],
-    look: [1.52, 0.48, 0],
+    pos: [0.7, 1.14, 5.6],
+    look: [1.5, 0.48, 0],
     fogColor: 0x05101c,
     envIntensity: 0.76,
     hemiSky: 0x38bdf8,
@@ -96,8 +96,8 @@ const CHAPTER_CAMERA_POSES = {
     fillBPos: [-1.6, 1.8, 2.2]
   },
   'modern-era': {
-    pos: [0.65, 1.0, 5.3],
-    look: [1.48, 0.45, 0],
+    pos: [0.7, 1.0, 5.3],
+    look: [1.5, 0.45, 0],
     fogColor: 0x07090e,
     envIntensity: 0.92,
     hemiSky: 0x94a3b8,
@@ -110,8 +110,8 @@ const CHAPTER_CAMERA_POSES = {
     fillBPos: [2.8, 1.8, 2.8]
   },
   future: {
-    pos: [0.55, 1.08, 5.55],
-    look: [1.48, 0.5, 0],
+    pos: [0.7, 1.08, 5.55],
+    look: [1.5, 0.5, 0],
     fogColor: 0x030612,
     envIntensity: 0.8,
     hemiSky: 0x67e8f9,
@@ -172,13 +172,15 @@ function smoothstep(edge0, edge1, x) {
 }
 
 export class SceneManager {
-  constructor({ canvas, assetLoader, performanceManager, chapters, onObjectHover, onObjectSelect }) {
+  constructor({ canvas, assetLoader, performanceManager, chapters, onObjectHover, onObjectSelect, onTransitionFrame, onChapterScrollFrame }) {
     this.canvas = canvas;
     this.assetLoader = assetLoader;
     this.perf = performanceManager;
     this.chapters = chapters;
     this.onObjectHover = onObjectHover;
     this.onObjectSelect = onObjectSelect;
+    this.onTransitionFrame = onTransitionFrame;
+    this.onChapterScrollFrame = onChapterScrollFrame;
 
     this.webglSupported = true;
     this.renderer = null;
@@ -669,6 +671,8 @@ export class SceneManager {
   async activateChapter(chapterId) {
     if (!this.webglSupported || !SCENE_BUILDERS[chapterId]) return;
     this.activeChapterId = chapterId;
+    const curScrollP = this.chapterScrollMap.get(chapterId) ?? 0;
+    this.chapterProgress = Math.max(0, Math.min(1, (curScrollP - 0.36) / 0.28));
 
     const pose = CHAPTER_CAMERA_POSES[chapterId] || CHAPTER_CAMERA_POSES.beginning;
     this.targetFogColor.setHex(pose.fogColor);
@@ -831,7 +835,16 @@ export class SceneManager {
       this._finaleIntensity = bestIntensity;
     }
 
+    this._activeBridgeIntensity = bestIntensity;
     this.transitionFX.update(bestPair, bestIntensity, bestProgress, this.isMobileViewport);
+    if (this.onTransitionFrame) {
+      this.onTransitionFrame(bestPair, bestIntensity, bestProgress, this.scrollVelocity);
+    }
+    if (this.onChapterScrollFrame && (!bestPair || bestIntensity <= 0.03) && this.activeChapterId) {
+      const activeP = this.chapterScrollMap.get(this.activeChapterId) ?? 0;
+      const activeInner = Math.max(0, Math.min(1, (activeP - 0.36) / 0.28));
+      this.onChapterScrollFrame(this.activeChapterId, activeP, activeInner, this.scrollVelocity);
+    }
   }
 
   setTimelineCursor(cursor) {
@@ -1090,7 +1103,11 @@ export class SceneManager {
 
     const px = !this.perf.reducedMotion && !this.isFocused && this.pointer.x > -2 ? this.pointer.x * 0.24 : 0;
     const py = !this.perf.reducedMotion && !this.isFocused && this.pointer.y > -2 ? this.pointer.y * 0.12 : 0;
-    const scrollArcX = !this.perf.reducedMotion && !this.isFocused ? Math.sin((this.smoothProgress - 0.5) * Math.PI) * 0.36 : 0;
+    // Boundary-zero sinusoidal arc smoothed to 0 across transitions so camera never jerks sideways between chapters
+    const bridgeDamp = 1 - Math.min(1, (this._activeBridgeIntensity || 0) * 1.45);
+    const scrollArcX = !this.perf.reducedMotion && !this.isFocused
+      ? Math.sin(this.smoothProgress * Math.PI * 2.0) * 0.14 * bridgeDamp
+      : 0;
     const scrollDollyZ = !this.perf.reducedMotion && !this.isFocused ? Math.cos((this.smoothProgress - 0.5) * Math.PI) * -0.32 : 0;
     const targetVelDolly = !this.perf.reducedMotion && !this.isFocused
       ? Math.max(-0.42, Math.min(0.42, -this.scrollVelocity * 0.018))

@@ -279,6 +279,7 @@ export async function createOnlineScene({ assetLoader, qualityPreset, chapterDat
 
   const tmpPos = new THREE.Vector3();
   let localProgress = 0.5;
+  let packetOrbitPhase = 0;
 
   return {
     group,
@@ -291,8 +292,9 @@ export async function createOnlineScene({ assetLoader, qualityPreset, chapterDat
       if (reducedMotion) return;
       netGroup.scale.setScalar(0.85 + localProgress * 0.24);
       netGroup.rotation.y = elapsed * 0.25;
+      packetOrbitPhase += dt * (0.4 + localProgress * 0.3);
       for (const pk of packets) {
-        const u = (elapsed * (0.4 + localProgress * 0.3) + pk.offset) % 1;
+        const u = (packetOrbitPhase + pk.offset) % 1;
         pk.curve.getPoint(u, tmpPos);
         pk.mesh.position.copy(tmpPos);
       }

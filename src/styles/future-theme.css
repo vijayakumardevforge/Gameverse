@@ -4,7 +4,7 @@
 
 body[data-era='future'] {
   --era-bg: #040714;
-  --era-surface: rgba(7, 13, 34, 0.78);
+  --era-surface: rgba(9, 17, 46, 0.90);
   --era-surface-solid: #070e24;
   --era-border: #22d3ee;
   --era-accent: #22d3ee;
@@ -14,7 +14,7 @@ body[data-era='future'] {
   --era-font-heading: var(--font-future);
   --era-font-body: var(--font-body);
   --era-radius: 16px;
-  --era-shadow: 0 0 42px rgba(34, 211, 238, 0.22), inset 0 0 24px rgba(168, 85, 247, 0.14);
+  --era-shadow: 7px 7px 0 rgba(168, 85, 247, 0.42), 0 0 44px rgba(34, 211, 238, 0.36), inset 0 0 30px rgba(168, 85, 247, 0.22);
   --scanline-opacity: 0;
 }
 
@@ -24,7 +24,18 @@ body[data-era='future'] .hud-brand-mark {
   box-shadow: 0 0 14px #22d3ee;
 }
 
-body[data-era='future'] .chapter-panel {
-  border: 1px solid rgba(34, 211, 238, 0.5);
-  box-shadow: 0 0 45px rgba(34, 211, 238, 0.16), inset 0 0 28px rgba(168, 85, 247, 0.12);
+.chapter-section[data-era='future'] .chapter-panel {
+  background: linear-gradient(155deg, rgba(13, 22, 60, 0.92), rgba(19, 11, 44, 0.90));
+  border: 2px solid rgba(34, 211, 238, 0.88);
+  box-shadow: 7px 7px 0 rgba(168, 85, 247, 0.42), 0 0 44px rgba(34, 211, 238, 0.36), inset 0 0 30px rgba(168, 85, 247, 0.22);
+}
+
+.chapter-section[data-era='future'] .milestone-row {
+  background: rgba(168, 85, 247, 0.11);
+  border-left-color: #22d3ee;
+}
+
+.chapter-section[data-era='future'] .chapter-fact-box {
+  background: rgba(34, 211, 238, 0.11);
+  border-color: rgba(168, 85, 247, 0.48);
 }

@@ -4,6 +4,9 @@
   --font-retro-mono: 'VT323', 'Courier New', monospace;
   --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --font-future: 'Orbitron', 'Space Grotesk', sans-serif;
+  --font-modern-hud: 'Chakra Petch', 'Oxanium', system-ui, sans-serif;
+  --font-modern-badge: 'Oxanium', 'Chakra Petch', sans-serif;
+  --font-modern-spec: 'JetBrains Mono', monospace;
   --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
   --era-bg: #0c0b2a;
@@ -1222,11 +1225,14 @@ body {
 }
 
 .comp-pane--now .comp-era-badge {
-  font-family: var(--font-future);
-  background: rgba(56, 189, 248, 0.2);
-  border: 1px solid #38bdf8;
-  border-radius: 99px;
-  color: #7dd3fc;
+  font-family: var(--font-modern-badge);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: rgba(6, 12, 28, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.78);
+  border-radius: 6px;
+  color: #bae6fd;
 }
 
 .comp-content-box {
@@ -1241,12 +1247,19 @@ body {
 .comp-pane--then .comp-title {
   font-family: var(--font-pixel);
   font-size: 1rem;
+  line-height: 1.38;
   color: #facc15;
 }
 
 .comp-pane--now .comp-title {
-  font-family: var(--font-future);
-  color: #fff;
+  font-family: var(--font-modern-hud);
+  font-size: 1.48rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.18;
+  color: #7dd3fc;
+  text-shadow: 0 0 18px rgba(56, 189, 248, 0.42), 0 2px 10px rgba(0, 0, 0, 0.85);
 }
 
 .comp-desc {
@@ -1266,6 +1279,18 @@ body {
   font-family: monospace;
   font-size: 0.78rem;
   color: #e2e8f0;
+}
+
+.comp-pane--now .comp-specs {
+  font-family: var(--font-modern-spec);
+  font-weight: 500;
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+  color: #e0f2fe;
+}
+
+.comp-mobile-details {
+  display: none;
 }
 
 .comp-slider-handle {
@@ -1625,12 +1650,117 @@ body {
     padding: 22px 16px;
   }
 
-  .comparison-viewport {
-    height: 410px;
+  .feature-section {
+    padding-bottom: 100px;
   }
 
-  .comp-content-box {
-    max-width: 78%;
+  .comparison-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .comparison-tab-btn {
+    padding: 8px 8px;
+    font-size: 0.76rem;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .comparison-viewport {
+    height: 215px;
+  }
+
+  .comp-pane {
+    padding: 12px 12px;
+    justify-content: flex-start;
+  }
+
+  .comparison-viewport .comp-badge-extra {
+    display: none;
+  }
+
+  .comp-era-badge {
+    font-size: 0.66rem;
+    padding: 4px 10px;
+  }
+
+  .comparison-viewport .comp-content-box {
+    display: none;
+  }
+
+  .comp-mobile-details {
+    display: grid;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .comp-mobile-card {
+    padding: 14px;
+    border-radius: 10px;
+    background: rgba(11, 16, 36, 0.88);
+  }
+
+  .comp-mobile-card .comp-era-badge {
+    max-width: none;
+    margin-bottom: 6px;
+  }
+
+  .comp-mobile-card--then {
+    border: 1px solid rgba(250, 204, 21, 0.55);
+  }
+
+  .comp-mobile-card--then .comp-era-badge {
+    font-family: var(--font-pixel-sub);
+    background: #facc15;
+    color: #090822;
+  }
+
+  .comp-mobile-card--then .comp-title {
+    font-family: var(--font-pixel);
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: #facc15;
+    margin: 4px 0 8px;
+  }
+
+  .comp-mobile-card--now {
+    border: 1px solid rgba(56, 189, 248, 0.55);
+  }
+
+  .comp-mobile-card--now .comp-era-badge {
+    font-family: var(--font-modern-badge);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    background: rgba(56, 189, 248, 0.2);
+    border: 1px solid #38bdf8;
+    border-radius: 6px;
+    color: #bae6fd;
+  }
+
+  .comp-mobile-card--now .comp-title {
+    font-family: var(--font-modern-hud);
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #7dd3fc;
+    text-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    margin: 4px 0 8px;
+  }
+
+  .comp-mobile-card--now .comp-specs {
+    font-family: var(--font-modern-spec);
+    color: #e0f2fe;
+  }
+
+  .comp-mobile-card .comp-desc {
+    font-size: 0.82rem;
+    margin-bottom: 10px;
+  }
+
+  .comp-mobile-card .comp-specs {
+    font-size: 0.76rem;
   }
 }
 

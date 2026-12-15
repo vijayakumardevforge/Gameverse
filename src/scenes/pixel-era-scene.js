@@ -118,6 +118,7 @@ export async function createPixelEraScene({ assetLoader, qualityPreset, chapterD
   group.add(particles);
 
   let localProgress = 0.5;
+  let cubeOrbitAngle = 0;
 
   return {
     group,
@@ -129,7 +130,8 @@ export async function createPixelEraScene({ assetLoader, qualityPreset, chapterD
       if (reducedMotion) return;
       padGroup.position.y = 0.62 + Math.sin(elapsed * 1.4) * 0.05;
       padGroup.rotation.y = Math.sin(elapsed * 0.8) * 0.25;
-      pixelCubes.rotation.y = elapsed * (0.28 + localProgress * 0.25);
+      cubeOrbitAngle += dt * (0.28 + localProgress * 0.25);
+      pixelCubes.rotation.y = cubeOrbitAngle;
       pixelCubes.position.y = Math.sin(elapsed * 0.9) * 0.1;
       animateParticleField(particles, elapsed, 0.22);
     },

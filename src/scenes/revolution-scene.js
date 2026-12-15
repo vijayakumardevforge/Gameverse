@@ -188,6 +188,7 @@ export async function createRevolutionScene({ assetLoader, qualityPreset, chapte
 
   let morphValue = 0.5;
   let lastBuiltMorph = -1;
+  let morphSpinAngle = 0;
   const tempVec = new THREE.Vector3();
 
   const updateMorphPositions = (m) => {
@@ -230,7 +231,8 @@ export async function createRevolutionScene({ assetLoader, qualityPreset, chapte
         cdDisc.rotation.z = elapsed * 1.4;
         cdDisc.position.y = 1.02 + Math.sin(elapsed * 1.5) * 0.045;
         cdHalo.position.y = cdDisc.position.y;
-        morphMesh.rotation.y = elapsed * 0.32 * (0.2 + m);
+        morphSpinAngle += dt * 0.32 * (0.2 + m);
+        morphMesh.rotation.y = morphSpinAngle;
         polyCrystal.rotation.y = -elapsed * 0.55;
         polyCrystal.rotation.x = elapsed * 0.25;
         animateParticleField(particles, elapsed, 0.22);

@@ -89,48 +89,74 @@ export class AnimationController {
     this.lenis = new Lenis({
       lerp: 0.052,
       smoothWheel: !this.perf.reducedMotion,
+      syncTouch: !this.perf.reducedMotion,
+      syncTouchLerp: 0.052,
+      touchInertiaExponent: 0.88,
       wheelMultiplier: 1.0,
       touchMultiplier: 1.0,
+      prevent: (node) =>
+        Boolean(node?.closest?.('#info-panel, #credits-modal, .comp-slider-handle, input, textarea, select')),
       virtualScroll: (data) => {
-        if (data.event?.type === 'wheel') {
-          if (this._isNormalScrollRegion()) {
-            this.lenis.options.lerp = 0.11;
-            return true;
+        const evType = data.event?.type;
+        if (evType !== 'wheel' && evType !== 'touchmove' && evType !== 'touchend') {
+          return true;
+        }
+
+        const inNormalRegion = this._isNormalScrollRegion();
+        if (evType === 'touchend') {
+          this.lenis.options.syncTouchLerp = inNormalRegion ? 0.11 : 0.052;
+          this.lenis.options.touchInertiaExponent = inNormalRegion ? 1.25 : 0.88;
+          return true;
+        }
+
+        if (evType === 'touchmove' && Math.abs(data.deltaX) > Math.abs(data.deltaY)) {
+          return true;
+        }
+
+        if (inNormalRegion) {
+          this.lenis.options.lerp = 0.11;
+          this.lenis.options.syncTouchLerp = 0.11;
+          this.lenis.options.touchInertiaExponent = 1.25;
+          return true;
+        }
+
+        this.lenis.options.lerp = 0.052;
+        this.lenis.options.syncTouchLerp = 0.052;
+        this.lenis.options.touchInertiaExponent = 0.88;
+
+        const isTouch = evType === 'touchmove';
+        data.deltaY *= isTouch ? 0.52 : 0.56;
+
+        const now = performance.now();
+        const dtSec = Math.min(0.18, Math.max(0.002, (now - this._wheelLastTime) / 1000));
+        this._wheelLastTime = now;
+
+        // Precision trackpads fire rapid sub-64px micro bursts; gently soften before speed limiting
+        const rawAbs = Math.abs(data.event.deltaY ?? data.deltaY);
+        if (!isTouch && data.event.deltaMode === 0 && rawAbs < 64) {
+          data.deltaY *= 0.65;
+        }
+
+        // Strict leaky-bucket speed ceiling so fast mobile swipes, trackpad flicks, or spinning wheels
+        // all travel smoothly at the same controlled cruise speed
+        const maxCruisePxPerSec = Math.max(310, window.innerHeight * 0.38);
+        this._wheelBucket = Math.min(34, this._wheelBucket + dtSec * maxCruisePxPerSec);
+        const allowed = Math.min(Math.abs(data.deltaY), this._wheelBucket);
+        this._wheelBucket -= allowed;
+        data.deltaY = Math.sign(data.deltaY) * allowed;
+
+        // Lead-ahead cap prevents momentum inertia tails from stacking targetScroll pages ahead
+        if (this.lenis) {
+          const maxLead = 120;
+          const projectedLead = (this.lenis.targetScroll + data.deltaY) - this.lenis.animatedScroll;
+          if (Math.abs(projectedLead) > maxLead) {
+            const clampedTarget = this.lenis.animatedScroll + Math.sign(projectedLead) * maxLead;
+            data.deltaY = clampedTarget - this.lenis.targetScroll;
           }
-          this.lenis.options.lerp = 0.052;
-          data.deltaY *= 0.56;
+        }
 
-          const now = performance.now();
-          const dtSec = Math.min(0.18, Math.max(0.002, (now - this._wheelLastTime) / 1000));
-          this._wheelLastTime = now;
-
-          // Precision trackpads fire rapid sub-64px micro bursts; gently soften before speed limiting
-          const rawAbs = Math.abs(data.event.deltaY);
-          if (data.event.deltaMode === 0 && rawAbs < 64) {
-            data.deltaY *= 0.65;
-          }
-
-          // Strict leaky-bucket speed ceiling so fast trackpad flicks or spinning mouse wheels
-          // still travel cleanly at the same smooth default scroll speed
-          const maxCruisePxPerSec = Math.max(310, window.innerHeight * 0.38);
-          this._wheelBucket = Math.min(34, this._wheelBucket + dtSec * maxCruisePxPerSec);
-          const allowed = Math.min(Math.abs(data.deltaY), this._wheelBucket);
-          this._wheelBucket -= allowed;
-          data.deltaY = Math.sign(data.deltaY) * allowed;
-
-          // Lead-ahead cap prevents momentum inertia tails from stacking targetScroll pages ahead
-          if (this.lenis) {
-            const maxLead = 120;
-            const projectedLead = (this.lenis.targetScroll + data.deltaY) - this.lenis.animatedScroll;
-            if (Math.abs(projectedLead) > maxLead) {
-              const clampedTarget = this.lenis.animatedScroll + Math.sign(projectedLead) * maxLead;
-              data.deltaY = clampedTarget - this.lenis.targetScroll;
-            }
-          }
-
-          if (Math.abs(data.deltaY) < 0.05) {
-            return false;
-          }
+        if (Math.abs(data.deltaY) < 0.05) {
+          return false;
         }
         return true;
       }
@@ -485,6 +511,7 @@ export class AnimationController {
   refreshMotionPreference() {
     if (this.lenis) {
       this.lenis.options.smoothWheel = !this.perf.reducedMotion;
+      this.lenis.options.syncTouch = !this.perf.reducedMotion;
     }
     if (this.cursor) {
       this.cursor.reducedMotion = this.perf.reducedMotion;
